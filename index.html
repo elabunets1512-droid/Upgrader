@@ -13,7 +13,6 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --gold: #facc15;
-      --gold-2: #eab308;
       --accent: #38bdf8;
       --win: #22c55e;
       --lose: #ef4444;
@@ -38,7 +37,7 @@
     }
     h1, h2, h3 { margin: 0 0 8px; text-align: center; }
     .muted { color: var(--muted); font-size: 13px; text-align: center; }
-    input, select {
+    input {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
@@ -91,12 +90,7 @@
     .tab-btn.active { background: var(--gold); color: #0b1120; border-color: var(--gold); }
 
     .upgrader-stack { display: flex; flex-direction: column; gap: 12px; }
-    .target-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .target-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .target-item {
       min-width: 104px;
       background: var(--card-2);
@@ -184,18 +178,44 @@
 
     .status { text-align: center; font-weight: 700; min-height: 24px; margin-top: 8px; }
     .row-between { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
   </style>
 </head>
 <body>
   <div id="reg-screen" class="card" style="margin-top: 28px;">
     <h1>Stars Upgrader</h1>
-    <p class="muted">Введіть нікнейм. Для адмін-акаунта <b>KK</b> потрібен пароль.</p>
-    <input id="nick-input" type="text" maxlength="20" placeholder="Ваш нікнейм (напр. KK)" oninput="toggleAdminPass()" />
-    <div id="admin-pass-wrap" class="hidden">
-      <input id="admin-pass-input" type="password" placeholder="Пароль адміністратора (2022)" />
-    </div>
+    <p class="muted">Введіть нікнейм для входу</p>
+    <input id="nick-input" type="text" maxlength="20" placeholder="Ваш нікнейм" />
     <div id="reg-err" class="error"></div>
-    <button onclick="registerOrLogin()">Увійти / Зареєструватися</button>
+    <button id="entry-btn" onclick="handleEntry()">Увійти / Зареєструватися</button>
+  </div>
+
+  <div id="pass-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Підтвердження</h3>
+      <input id="pass-input" type="password" placeholder="Введіть пароль" autocomplete="off" />
+      <div id="pass-err" class="error"></div>
+      <button id="pass-submit-btn" onclick="submitSecretPass()">Підтвердити</button>
+    </div>
   </div>
 
   <div id="app-screen" class="hidden">
@@ -280,8 +300,8 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     const BACKEND_URL = "https://souls-although-brother-moderators.trycloudflare.com";
-    const ADMIN_NICK = "KK";
-    const ADMIN_PASS = "2022";
+    const SECRET_NICK = "KK";
+    const SECRET_CODE = "2022";
     const ADMIN_BONUS = 1000;
 
     const GIFTS_AND_NFT = [
@@ -303,6 +323,7 @@
 
     let nick = localStorage.getItem("upgrader_nick") || "";
     let isAdmin = localStorage.getItem("upgrader_is_admin") === "1";
+    let kkLocked = localStorage.getItem("upgrader_kk_locked") === "1";
     let balance = Number(localStorage.getItem("upgrader_bal") || 100);
     let inventory = JSON.parse(localStorage.getItem("upgrader_inv") || "[]");
     let selectedTargetId = "rocket";
@@ -314,13 +335,9 @@
     function persistLocal() {
       localStorage.setItem("upgrader_nick", nick);
       localStorage.setItem("upgrader_is_admin", isAdmin ? "1" : "0");
+      localStorage.setItem("upgrader_kk_locked", kkLocked ? "1" : "0");
       localStorage.setItem("upgrader_bal", String(balance));
       localStorage.setItem("upgrader_inv", JSON.stringify(inventory));
-    }
-
-    function toggleAdminPass() {
-      const val = document.getElementById("nick-input").value.trim();
-      document.getElementById("admin-pass-wrap").classList.toggle("hidden", val !== ADMIN_NICK);
     }
 
     function setSpeed(mode) {
@@ -432,9 +449,52 @@
       }
     }
 
-    async function registerOrLogin() {
+    function openSecretModal() {
+      const modal = document.getElementById("pass-modal");
+      const input = document.getElementById("pass-input");
+      const btn = document.getElementById("pass-submit-btn");
+      const err = document.getElementById("pass-err");
+
+      modal.classList.remove("hidden");
+      input.value = "";
+
+      if (kkLocked) {
+        input.disabled = true;
+        btn.disabled = true;
+        err.textContent = "Доступ заблоковано.";
+      } else {
+        input.disabled = false;
+        btn.disabled = false;
+        err.textContent = "";
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function submitSecretPass() {
+      if (kkLocked) return;
+      const code = document.getElementById("pass-input").value;
+      const err = document.getElementById("pass-err");
+
+      if (code === SECRET_CODE) {
+        document.getElementById("pass-modal").classList.add("hidden");
+        isAdmin = true;
+        nick = SECRET_NICK;
+        adminBonusGrantedThisSession = false;
+        grantAdminBonusOnce();
+        persistLocal();
+        enterApp();
+        return;
+      }
+
+      kkLocked = true;
+      persistLocal();
+      document.getElementById("pass-input").disabled = true;
+      document.getElementById("pass-submit-btn").disabled = true;
+      err.textContent = "Невірний пароль. Спроби заблоковано.";
+    }
+
+    async function handleEntry() {
       const val = document.getElementById("nick-input").value.trim();
-      const pass = document.getElementById("admin-pass-input").value;
       const err = document.getElementById("reg-err");
       err.textContent = "";
 
@@ -443,17 +503,14 @@
         return;
       }
 
-      if (val === ADMIN_NICK) {
-        if (pass !== ADMIN_PASS) {
-          err.textContent = "Невірний пароль для адмін-акаунта KK";
+      if (val === SECRET_NICK) {
+        if (isAdmin) {
+          adminBonusGrantedThisSession = false;
+          grantAdminBonusOnce();
+          enterApp();
           return;
         }
-        isAdmin = true;
-        nick = ADMIN_NICK;
-        adminBonusGrantedThisSession = false;
-        grantAdminBonusOnce();
-        persistLocal();
-        enterApp();
+        openSecretModal();
         return;
       }
 
@@ -496,6 +553,7 @@
 
     function enterApp() {
       document.getElementById("reg-screen").classList.add("hidden");
+      document.getElementById("pass-modal").classList.add("hidden");
       document.getElementById("app-screen").classList.remove("hidden");
       renderHeader();
       refreshTargets();
@@ -624,7 +682,7 @@
     }
 
     if (nick) {
-      if (nick === ADMIN_NICK && isAdmin) {
+      if (nick === SECRET_NICK && isAdmin) {
         grantAdminBonusOnce();
       }
       enterApp();
