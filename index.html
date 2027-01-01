@@ -560,6 +560,7 @@
     let inventory = JSON.parse(localStorage.getItem("su_inv") || "[]");
     let hcLossStreak = Number(localStorage.getItem("su_hc_losses") || 0);
     let upSpinCount = Number(localStorage.getItem("su_up_spins") || 0);
+    let upAttemptCount = Number(localStorage.getItem("su_up_attempts") || 0);
     let lowBearMisses = Number(localStorage.getItem("su_bear_misses") || 0);
     let usersRegistry = JSON.parse(localStorage.getItem("su_users_registry") || "[]");
     let pendingWithdrawPct = 0;
@@ -592,6 +593,7 @@
       localStorage.setItem("su_inv", JSON.stringify(inventory));
       localStorage.setItem("su_hc_losses", String(hcLossStreak));
       localStorage.setItem("su_up_spins", String(upSpinCount));
+      localStorage.setItem("su_up_attempts", String(upAttemptCount));
       localStorage.setItem("su_bear_misses", String(lowBearMisses));
       syncRegistry();
     }
@@ -756,16 +758,30 @@
       spinning = true;
       if (selectedGiftIdx >= 0) inventory.splice(selectedGiftIdx, 1);
       else balance -= baseBet;
-      selectedGiftIdx = -1; betAmount = 0; upSpinCount += 1;
+      selectedGiftIdx = -1; betAmount = 0; upSpinCount += 1; upAttemptCount += 1;
       saveLocal(); renderTopbar(); renderUpgrade();
 
       const ringHit = isRing10xArmed() && Math.random() < (isAdmin ? 0.45 : 0.25);
+      const isNewUserFirstWin = !isAdmin && upAttemptCount === 1;
+      const isNewUserSecondNearMiss = !isAdmin && upAttemptCount === 2;
       const isBearTease = baseBet <= 5 && target.id === "bear";
       const isHighNftTrap = baseBet > 50 && target.type === "NFT" && lowBearMisses >= 1;
-      const won = ringHit ? true : (isHighNftTrap ? false : ((isBearTease && lowBearMisses < 3) ? false : ((Math.random() * 100) < pct)));
+
+      let won;
+      if (isNewUserFirstWin) won = true;
+      else if (isNewUserSecondNearMiss) won = false;
+      else if (ringHit) won = true;
+      else if (isHighNftTrap) won = false;
+      else if (isBearTease && lowBearMisses < 3) won = false;
+      else won = (Math.random() * 100) < pct;
 
       const winDeg = Math.max(12, Math.min(168, (pct / 100) * 170));
-      let landedDeg = ringHit ? 175 + Math.random() * 10 : (won ? 6 + Math.random() * Math.max(6, winDeg - 10) : (isBearTease ? Math.min(350, winDeg + 8) : winDeg + 18 + Math.random() * Math.max(12, 340 - winDeg)));
+      let landedDeg;
+      if (ringHit) landedDeg = 175 + Math.random() * 10;
+      else if (won) landedDeg = 6 + Math.random() * Math.max(6, winDeg - 10);
+      else if (isNewUserSecondNearMiss || isBearTease) landedDeg = Math.min(350, winDeg + 7);
+      else landedDeg = winDeg + 18 + Math.random() * Math.max(12, 340 - winDeg);
+
       const durationMs = fastMode ? 1200 : 3400;
       const currentMod = ((pointerAngle % 360) + 360) % 360;
       const targetAngle = pointerAngle + (fastMode ? 4 : 7) * 360 + ((landedDeg - currentMod + 360) % 360);
@@ -789,7 +805,7 @@
           if (isBearTease) lowBearMisses += 1;
           playCrashSound();
           st.style.color = "var(--lose)";
-          st.textContent = isBearTease ? "Майже зайшло! Спробуй ще" : `Списано ${baseBet} ⭐`;
+          st.textContent = (isNewUserSecondNearMiss || isBearTease) ? "Майже зайшло! Спробуй ще" : `Списано ${baseBet} ⭐`;
           openLoseModal();
         }
         saveLocal(); renderTopbar(); renderInv(); spinning = false; renderUpgrade();
@@ -949,7 +965,7 @@
         serr.textContent = kkLocked ? "Доступ заблоковано." : "";
         return;
       }
-      nick = v; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0;
+      nick = v; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0; upAttemptCount = 0; upSpinCount = 0; lowBearMisses = 0;
       saveLocal(); enterMain();
     }
     function submitSecret() {
