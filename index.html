@@ -10,7 +10,7 @@
       --bg: #060913;
       --surface: #0e1628;
       --surface-2: #16223c;
-      --border: rgba(250, 204, 21, 0.22);
+      --border: rgba(250, 204, 21, 0.24);
       --text: #f8fafc;
       --muted: #94a3b8;
       --gold: #facc15;
@@ -25,11 +25,11 @@
       padding: 12px;
       min-height: 100vh;
       color: var(--text);
-      background: radial-gradient(600px 320px at 50% -10%, rgba(250, 204, 21, 0.14), transparent 70%), var(--bg);
+      background: radial-gradient(600px 320px at 50% -10%, rgba(250, 204, 21, 0.16), transparent 70%), var(--bg);
       -webkit-tap-highlight-color: transparent;
     }
     .hidden { display: none !important; }
-    .app-shell { max-width: 460px; margin: 0 auto; padding-bottom: 24px; }
+    .app-shell { max-width: 460px; margin: 0 auto; padding-bottom: 28px; }
 
     .topbar {
       position: sticky; top: 8px; z-index: 30;
@@ -87,72 +87,137 @@
     .item-name { font-size: 12px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-price { font-size: 11px; color: var(--gold); margin-top: 2px; font-weight: 800; }
 
-    .wheel-showcase {
-      position: relative; width: 268px; height: 268px; margin: 4px auto 14px;
-      display: flex; align-items: center; justify-content: center;
+    /* КРУГЛЕ НАПОВНЕННЯ ЗНИЗУ ВГОРУ + ЗОЛОТЕ КІЛЬЦЕ 10x */
+    .wheel-wrap {
+      position: relative;
+      width: 274px;
+      height: 274px;
+      margin: 4px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .wheel-outer-rim {
-      position: absolute; inset: 0; border-radius: 50%;
-      background: #1e293b; border: 6px solid #334155; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    .wheel-circle {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 6px solid #334155;
+      background: #0a1120;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6), inset 0 0 28px rgba(0,0,0,0.65);
     }
-    .wheel-zone-ring {
-      position: absolute; inset: 6px; border-radius: 50%;
-      background: conic-gradient(var(--gold) 0% 5%, #273449 5% 100%);
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 24px), #000 calc(100% - 23px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 24px), #000 calc(100% - 23px));
+    .liquid-bottom-fill {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 0%;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #ca8a04 100%);
+      border-top: 3px solid #ffffff;
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
     }
-    .pegs-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-    .peg { position: absolute; left: 50%; top: 50%; width: 3px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, 0.75); }
-    .wheel-hub {
-      position: relative; z-index: 4; width: 168px; height: 168px; border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, #192642 0%, #090f1d 80%);
-      border: 2px solid rgba(250,204,21,0.55);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px;
+    .wheel-grid-lines {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background-image: repeating-linear-gradient(to top, rgba(255,255,255,0.16) 0 1px, transparent 1px 27px);
     }
-    .hub-pct { font-size: 38px; font-weight: 900; line-height: 1; color: var(--gold-bright); }
-    .hub-item { font-size: 13px; font-weight: 800; color: #fff; margin-top: 6px; }
-    .hub-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .pointer-pivot { position: absolute; inset: -10px; pointer-events: none; z-index: 6; will-change: transform; transform: rotate(0deg); }
-    .pointer-svg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 26px; height: 44px; }
+    .golden-ring-10x {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid #fef08a;
+      background: rgba(250, 204, 21, 0.16);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #fff;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.25;
+    }
+    .golden-ring-10x.armed {
+      opacity: 1;
+      animation: pulseRing 1.1s infinite alternate;
+    }
+    @keyframes pulseRing {
+      from { box-shadow: 0 0 10px rgba(250,204,21,0.55); transform: translateX(-50%) scale(1); }
+      to { box-shadow: 0 0 24px rgba(254,240,138,0.95); transform: translateX(-50%) scale(1.07); }
+    }
+    .wheel-center-info {
+      position: relative; z-index: 3;
+      text-align: center; padding: 10px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.85);
+    }
+    .wheel-pct { font-size: 40px; font-weight: 900; line-height: 1; color: #fff; }
+    .wheel-item { font-size: 13px; font-weight: 800; color: #090d16; background: rgba(254,240,138,0.92); padding: 3px 9px; border-radius: 999px; margin-top: 6px; display: inline-block; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .scan-bar {
+      position: absolute; left: 10px; right: 10px; bottom: 0; height: 4px;
+      border-radius: 999px; background: #fff; box-shadow: 0 0 14px #fff;
+      z-index: 5; pointer-events: none; will-change: transform;
+    }
+
+    .controls-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bolt-btn {
+      width: 48px; height: 44px; border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--surface-2); color: #94a3b8;
+      font-size: 21px; cursor: pointer; flex-shrink: 0;
+    }
+    .bolt-btn.active {
+      background: rgba(250,204,21,0.22);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      box-shadow: 0 0 16px rgba(250,204,21,0.45);
+    }
+    .upgrade-big-btn {
+      flex: 1; height: 48px; border-radius: 15px; border: 0; cursor: pointer;
+      font-weight: 900; font-size: 16px; letter-spacing: 0.06em; color: #090d16;
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      box-shadow: 0 8px 24px rgba(250,204,21,0.3);
+    }
+    .upgrade-big-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .summary-pair {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;
+    }
+    .summary-box {
+      padding: 10px 12px; border-radius: 14px; background: #080d1a;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .summary-box small { display: block; color: var(--muted); font-size: 11px; }
+    .summary-box strong { display: block; font-size: 14px; color: #fff; margin-top: 2px; }
+    .summary-box span { display: block; font-size: 12px; color: var(--gold-bright); font-weight: 800; margin-top: 2px; }
+
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     input[type="number"], input[type="text"], input[type="password"], select {
-      width: 100%; padding: 12px 14px; border-radius: 13px;
+      width: 100%; padding: 11px 13px; border-radius: 13px;
       border: 1px solid rgba(255,255,255,0.12); background: #070c17; color: #fff;
       font-size: 15px; outline: none; margin-bottom: 8px;
     }
-    .btn-gold { width: 100%; padding: 13px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 900; font-size: 15px; color: #090d16; background: linear-gradient(180deg, var(--gold-bright), var(--gold)); }
-    .btn-cyan { width: 100%; padding: 12px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; font-size: 14px; color: #06121d; background: linear-gradient(180deg, #7dd3fc, var(--cyan)); }
-    .btn-win { width: 100%; padding: 12px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 900; font-size: 14px; color: #052e16; background: linear-gradient(180deg, #86efac, var(--win)); }
     .btn-ghost { padding: 9px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; }
     .btn-ghost.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.14); }
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-cyan { width: 100%; padding: 12px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; font-size: 14px; color: #06121d; background: linear-gradient(180deg, #7dd3fc, var(--cyan)); }
+    .btn-win { width: 100%; padding: 12px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 900; font-size: 14px; color: #052e16; background: linear-gradient(180deg, #86efac, var(--win)); }
+    .btn-gold { width: 100%; padding: 13px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 900; font-size: 15px; color: #090d16; background: linear-gradient(180deg, var(--gold-bright), var(--gold)); }
 
-    .cow-road-scroll {
-      position: relative; height: 196px; border-radius: 18px;
-      overflow-x: auto; overflow-y: hidden;
-      border: 1px solid rgba(255,255,255,0.12); background: #0a101d;
-      margin-bottom: 10px; scroll-behavior: smooth;
-    }
+    .cow-road-scroll { position: relative; height: 196px; border-radius: 18px; overflow-x: auto; overflow-y: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0a101d; margin-bottom: 10px; scroll-behavior: smooth; }
     .cow-track { position: relative; height: 100%; display: flex; width: max-content; }
-    .cow-lane {
-      position: relative; width: 64px; height: 100%; flex-shrink: 0;
-      border-right: 1px dashed rgba(255,255,255,0.14);
-      background: linear-gradient(180deg, #131c30 0%, #1b2740 50%, #131c30 100%);
-    }
-    .cow-lane.locked-lane {
-      background: repeating-linear-gradient(45deg, #0b101b, #0b101b 8px, #121a2c 8px, #121a2c 16px);
-      opacity: 0.32;
-    }
-    .cow-lane.safe-lane {
-      background: linear-gradient(180deg, rgba(34,197,94,0.14) 0%, rgba(16,185,129,0.06) 100%);
-    }
+    .cow-lane { position: relative; width: 64px; height: 100%; flex-shrink: 0; border-right: 1px dashed rgba(255,255,255,0.14); background: linear-gradient(180deg, #131c30 0%, #1b2740 50%, #131c30 100%); }
+    .cow-lane.locked-lane { background: repeating-linear-gradient(45deg, #0b101b, #0b101b 8px, #121a2c 8px, #121a2c 16px); opacity: 0.32; }
+    .cow-lane.safe-lane { background: linear-gradient(180deg, rgba(34,197,94,0.14) 0%, rgba(16,185,129,0.06) 100%); }
     .cow-lane-num { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); font-weight: 700; }
-    .cow-entity {
-      position: absolute; top: 50%; left: 16px; transform: translateY(-50%);
-      font-size: 32px; z-index: 6; transition: left 0.14s ease-out; pointer-events: none;
-    }
+    .cow-entity { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); font-size: 32px; z-index: 6; transition: left 0.14s ease-out; pointer-events: none; }
     .car-entity { position: absolute; left: 50%; transform: translateX(-50%); font-size: 26px; z-index: 5; pointer-events: none; }
     .cow-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .stat-box { padding: 9px; border-radius: 13px; background: #080d1a; border: 1px solid rgba(255,255,255,0.07); text-align: center; }
@@ -235,7 +300,7 @@
         <div class="panel">
           <div class="panel-head">
             <span><strong>1. Ціль</strong> (дорожче за ставку, ≥ 1%)</span>
-            <span id="up-chance-label" style="color:var(--gold);font-weight:800;">—</span>
+            <span id="up-spin-counter" style="color:var(--gold);font-weight:800;">Спін: 0</span>
           </div>
           <div class="chips">
             <button id="flt-all" class="chip active" onclick="setFilter('all')">Усе</button>
@@ -246,41 +311,44 @@
         </div>
 
         <div class="panel">
-          <div class="wheel-showcase">
-            <div class="wheel-outer-rim"></div>
-            <div id="wheel-zone-ring" class="wheel-zone-ring"></div>
-            <div id="pegs-layer" class="pegs-layer"></div>
-            <div class="wheel-hub">
-              <div id="hub-pct" class="hub-pct">0%</div>
-              <div id="hub-item" class="hub-item">Оберіть ціль</div>
-              <div id="hub-sub" class="hub-sub">Жовта зона = виграш</div>
+          <div class="wheel-wrap">
+            <div class="wheel-circle" id="wheel-circle">
+              <div id="liquid-bottom-fill" class="liquid-bottom-fill"></div>
+              <div class="wheel-grid-lines"></div>
+              <div id="scan-bar" class="scan-bar"></div>
+              <div class="wheel-center-info">
+                <div id="wheel-pct" class="wheel-pct">0%</div>
+                <div id="wheel-item" class="wheel-item">Оберіть ціль</div>
+              </div>
             </div>
-            <div id="pointer-pivot" class="pointer-pivot">
-              <svg class="pointer-svg" viewBox="0 0 28 48" fill="none">
-                <circle cx="14" cy="37" r="7" fill="#090d16" stroke="#facc15" stroke-width="2.5" />
-                <path d="M14 2L25 27H18V36H10V27H3L14 2Z" fill="#fde047" stroke="#090d16" stroke-width="1.5" />
-              </svg>
-            </div>
+            <div id="ring-10x" class="golden-ring-10x">10x</div>
           </div>
-          <div class="grid-2">
-            <button id="spd-fast" class="btn-ghost active" onclick="setSpeed('fast')">⚡ Швидко</button>
-            <button id="spd-slow" class="btn-ghost" onclick="setSpeed('slow')">🐢 Повільно</button>
-          </div>
-        </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <span><strong>2. Своя ставка</strong></span>
-            <button class="chip" onclick="setMaxBet('up')">Усі зірки</button>
+          <div class="controls-bar">
+            <button id="bolt-btn" class="bolt-btn active" title="Швидка / Повільна" onclick="toggleFastMode()">⚡</button>
+            <button id="upgrade-big-btn" class="upgrade-big-btn" onclick="runUpgrade()">UPGRADE</button>
           </div>
+
           <div class="grid-4">
-            <button class="btn-ghost" onclick="setBet('up', 5)">5</button>
+            <button class="btn-ghost" onclick="setBet('up', 3)">3</button>
             <button class="btn-ghost" onclick="setBet('up', 25)">25</button>
-            <button class="btn-ghost" onclick="setBet('up', 50)">50</button>
-            <button class="btn-ghost" onclick="setBet('up', 100)">100</button>
+            <button class="btn-ghost" onclick="setBet('up', 60)">60</button>
+            <button class="btn-ghost" onclick="setMaxBet('up')">MAX</button>
           </div>
-          <input id="up-bet" type="number" min="1" value="5" oninput="refreshCatalog()" />
-          <button id="up-btn" class="btn-gold" onclick="runUpgrade()">Апгрейднути</button>
+          <input id="up-bet" type="number" min="1" value="3" oninput="refreshCatalog()" />
+
+          <div class="summary-pair">
+            <div class="summary-box">
+              <small>Що ставлю</small>
+              <strong id="sum-bet">3 ⭐</strong>
+              <span id="sum-bet-chance">Шанс: —</span>
+            </div>
+            <div class="summary-box">
+              <small>Що хочу отримати</small>
+              <strong id="sum-target">—</strong>
+              <span id="sum-target-chance">Шанс: —</span>
+            </div>
+          </div>
           <div id="up-status" class="status-line"></div>
         </div>
       </section>
@@ -302,13 +370,11 @@
             <div class="stat-box"><small>Множник</small><strong id="cow-mult">x1</strong></div>
             <div class="stat-box"><small>Потенціал</small><strong id="cow-payout">0 ⭐</strong></div>
           </div>
-
           <div id="cow-scroll" class="cow-road-scroll">
             <div id="cow-track" class="cow-track">
               <div id="cow-entity" class="cow-entity">🐄</div>
             </div>
           </div>
-
           <div id="cow-setup">
             <div class="panel-head">
               <span><strong>Ставка у Корівці</strong></span>
@@ -423,8 +489,11 @@
     let balance = Number(localStorage.getItem("su_bal") || 0);
     let inventory = JSON.parse(localStorage.getItem("su_inv") || "[]");
     let hcLossStreak = Number(localStorage.getItem("su_hc_losses") || 0);
+    let upSpinCount = Number(localStorage.getItem("su_up_spins") || 0);
+    let lowBearMisses = Number(localStorage.getItem("su_bear_misses") || 0);
+    let cowSessionWins = 0;
 
-    let filterType = "all", selectedItemId = "diamond", speedMode = "fast", pointerAngle = 0, spinning = false;
+    let filterType = "all", selectedItemId = "bear", fastMode = true, spinning = false;
     let cowMode = "easy", cowActive = false, cowBet = 0, cowStep = 0, unlockedLanes = 6, cowCars = [], cowLoopId = null, audioCtx = null;
     let cowTargetLane = 1, cowGuaranteedSafe = 0;
 
@@ -437,6 +506,8 @@
       localStorage.setItem("su_bal", String(balance));
       localStorage.setItem("su_inv", JSON.stringify(inventory));
       localStorage.setItem("su_hc_losses", String(hcLossStreak));
+      localStorage.setItem("su_up_spins", String(upSpinCount));
+      localStorage.setItem("su_bear_misses", String(lowBearMisses));
     }
 
     function beep(freq, dur = 0.05, type = "triangle", vol = 0.05) {
@@ -448,16 +519,8 @@
         o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
       } catch (_) {}
     }
-
-    function playJumpSound() {
-      beep(460, 0.06, "sine", 0.06);
-      setTimeout(() => beep(690, 0.07, "sine", 0.05), 55);
-    }
-
-    function playCrashSound() {
-      beep(150, 0.16, "sawtooth", 0.09);
-      setTimeout(() => beep(95, 0.24, "square", 0.07), 110);
-    }
+    function playJumpSound() { beep(460, 0.06, "sine", 0.06); setTimeout(() => beep(690, 0.07, "sine", 0.05), 55); }
+    function playCrashSound() { beep(150, 0.16, "sawtooth", 0.09); setTimeout(() => beep(95, 0.24, "square", 0.07), 110); }
 
     function toggleSound() { soundOn = !soundOn; saveLocal(); renderTopbar(); if (soundOn) beep(640, 0.04); }
     function changeLang(v) { lang = v; saveLocal(); }
@@ -466,15 +529,15 @@
     function toggleShieldInfo() { document.getElementById("shield-box").classList.toggle("hidden"); }
     function closeWinModal() { document.getElementById("win-modal").classList.add("hidden"); }
 
-    function buildPegs() {
-      const layer = document.getElementById("pegs-layer");
-      layer.innerHTML = "";
-      for (let i = 0; i < 36; i++) {
-        const peg = document.createElement("div");
-        peg.className = "peg";
-        peg.style.transform = `translate(-50%, -50%) rotate(${(i / 36) * 360}deg) translateY(-122px)`;
-        layer.appendChild(peg);
-      }
+    function toggleFastMode() {
+      fastMode = !fastMode;
+      document.getElementById("bolt-btn").classList.toggle("active", fastMode);
+      beep(fastMode ? 760 : 420, 0.04);
+    }
+
+    function isRing10xArmed() {
+      if (isAdmin) return upSpinCount > 0 && upSpinCount % 10 === 0;
+      return upSpinCount > 0 && upSpinCount % 50 === 0;
     }
 
     function renderTopbar() {
@@ -483,6 +546,7 @@
       document.getElementById("ui-bal").textContent = balance.toLocaleString();
       document.getElementById("sound-toggle-btn").textContent = soundOn ? "Увімкнено" : "Вимкнено";
       document.getElementById("lang-select").value = lang;
+      document.getElementById("ring-10x").classList.toggle("armed", isRing10xArmed());
     }
 
     function switchTab(t) {
@@ -503,18 +567,12 @@
       refreshCatalog();
     }
 
-    function setSpeed(m) {
-      speedMode = m;
-      document.getElementById("spd-fast").classList.toggle("active", m === "fast");
-      document.getElementById("spd-slow").classList.toggle("active", m === "slow");
-    }
-
     function setBet(target, val) { document.getElementById(target === "up" ? "up-bet" : "cow-bet").value = val; if (target === "up") refreshCatalog(); }
     function setMaxBet(target) { setBet(target, Math.max(1, balance)); }
     function getUpgradeChance(bet, price) {
       if (!bet || bet <= 0 || price <= bet) return 0;
       const pct = (bet / price) * 100;
-      return pct < 1 ? 0 : Math.min(85, Number(pct.toFixed(1)));
+      return pct < 1 ? 0 : Math.min(95, Number(pct.toFixed(1)));
     }
 
     function refreshCatalog() {
@@ -537,12 +595,18 @@
 
       const chosen = ITEMS.find(i => i.id === selectedItemId) || ITEMS[0];
       const pct = getUpgradeChance(bet, chosen.price);
-      document.getElementById("up-chance-label").textContent = pct >= 1 ? `Шанс: ${pct}%` : "Недоступно";
-      document.getElementById("hub-pct").textContent = pct > 0 ? pct + "%" : "0%";
-      document.getElementById("hub-item").textContent = `${chosen.emoji} ${chosen.name}`;
-      document.getElementById("hub-sub").textContent = pct > 0 ? `${chosen.price.toLocaleString()} ⭐` : "Ціль має бути дорожчою";
-      document.getElementById("wheel-zone-ring").style.background = `conic-gradient(var(--gold) 0% ${pct}%, #273449 ${pct}% 100%)`;
-      document.getElementById("up-btn").disabled = spinning || pct < 1;
+
+      document.getElementById("up-spin-counter").textContent = `Спін: ${upSpinCount}`;
+      document.getElementById("wheel-pct").textContent = pct > 0 ? pct + "%" : "0%";
+      document.getElementById("wheel-item").textContent = `${chosen.emoji} ${chosen.name}`;
+      document.getElementById("liquid-bottom-fill").style.height = `${pct}%`;
+
+      document.getElementById("sum-bet").textContent = `${bet.toLocaleString()} ⭐`;
+      document.getElementById("sum-bet-chance").textContent = pct > 0 ? `Шанс: ${pct}%` : "Недоступно";
+      document.getElementById("sum-target").textContent = `${chosen.emoji} ${chosen.name}`;
+      document.getElementById("sum-target-chance").textContent = `${chosen.price.toLocaleString()} ⭐`;
+
+      document.getElementById("upgrade-big-btn").disabled = spinning || pct < 1;
     }
 
     function runUpgrade() {
@@ -554,37 +618,84 @@
       if (!bet || bet <= 0 || bet > balance) { st.style.color = "var(--lose)"; st.textContent = "Недостатньо зірок"; return; }
       if (pct < 1) { st.style.color = "var(--lose)"; st.textContent = "Оберіть ціль дорожчу за ставку"; return; }
 
-      spinning = true; document.getElementById("up-btn").disabled = true;
-      balance -= bet; saveLocal(); renderTopbar();
-      st.style.color = "var(--gold-bright)"; st.textContent = "Крутимо...";
+      spinning = true;
+      document.getElementById("upgrade-big-btn").disabled = true;
+      balance -= bet;
+      upSpinCount += 1;
+      saveLocal();
+      renderTopbar();
 
-      const won = (Math.random() * 100) < pct;
-      const winDeg = (pct / 100) * 360;
-      const pad = Math.min(2, winDeg * 0.15);
-      const landedDeg = won ? pad + Math.random() * Math.max(0.5, winDeg - pad * 2) : winDeg + pad + Math.random() * Math.max(0.5, 360 - winDeg - pad * 2);
-      const durationMs = speedMode === "fast" ? 1400 : 3800;
-      const currentMod = ((pointerAngle % 360) + 360) % 360;
-      const targetAngle = pointerAngle + (speedMode === "fast" ? 4 : 7) * 360 + ((landedDeg - currentMod + 360) % 360);
+      const ringHit = isRing10xArmed() && Math.random() < (isAdmin ? 0.45 : 0.25);
 
-      const pivot = document.getElementById("pointer-pivot");
-      pivot.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 0.88, 0.22, 1)`;
-      pivot.style.transform = `rotate(${targetAngle}deg)`;
+      // Керована «адреналінова» логіка
+      let won;
+      const isBearTease = bet <= 5 && chosen.id === "bear";
+      const isHighNftTrap = bet > 50 && chosen.type === "NFT" && lowBearMisses >= 1;
 
-      setTimeout(() => {
-        pointerAngle = targetAngle;
-        if (won) {
-          inventory.unshift({ ...chosen });
-          beep(660, 0.12); setTimeout(() => beep(880, 0.16), 100);
-          st.style.color = "var(--win)"; st.textContent = `Виграш! ${chosen.emoji} ${chosen.name} у профілі`;
+      if (ringHit) {
+        won = true;
+      } else if (isHighNftTrap) {
+        won = false;
+      } else if (isBearTease && lowBearMisses < 3) {
+        won = false;
+      } else {
+        won = (Math.random() * 100) < pct;
+      }
+
+      const stageH = document.getElementById("wheel-circle").clientHeight - 6;
+      const zoneTopPx = (pct / 100) * stageH;
+      const durationMs = fastMode ? 1050 : 3200;
+      const start = performance.now();
+      const bar = document.getElementById("scan-bar");
+
+      function frame(now) {
+        const t = Math.min(1, (now - start) / durationMs);
+        const wave = Math.abs(Math.sin(t * Math.PI * (fastMode ? 5 : 11)));
+        bar.style.transform = `translateY(${-wave * stageH}px)`;
+        if (t < 1) {
+          requestAnimationFrame(frame);
         } else {
-          playCrashSound();
-          st.style.color = "var(--lose)"; st.textContent = `Списано ${bet} ⭐`;
-          openLoseModal();
+          let finalY;
+          if (ringHit) {
+            finalY = 34; // рівно в золотому кільці 10x знизу
+          } else if (won) {
+            finalY = Math.max(8, Math.random() * Math.max(12, zoneTopPx - 8));
+          } else if (isBearTease) {
+            // Майже впритул до лінії виграшу, але трохи вище (адреналін)
+            finalY = Math.min(stageH - 6, zoneTopPx + 10);
+          } else {
+            finalY = Math.min(stageH - 6, zoneTopPx + 18 + Math.random() * Math.max(10, stageH - zoneTopPx - 24));
+          }
+          bar.style.transform = `translateY(${-finalY}px)`;
+
+          if (won) {
+            const copies = ringHit ? 10 : 1;
+            for (let i = 0; i < Math.min(copies, 10); i++) inventory.unshift({ ...chosen });
+            if (ringHit) balance += bet * 10;
+            lowBearMisses = 0;
+            beep(660, 0.12); setTimeout(() => beep(880, 0.16), 100);
+            st.style.color = "var(--win)";
+            st.textContent = ringHit
+              ? `ЗОЛОТЕ КІЛЬЦЕ 10x! +${(bet * 10).toLocaleString()} ⭐`
+              : `Виграш! ${chosen.emoji} ${chosen.name}`;
+          } else {
+            if (isBearTease) lowBearMisses += 1;
+            playCrashSound();
+            st.style.color = "var(--lose)";
+            st.textContent = isBearTease ? "Майже зайшло! Спробуй ще" : `Списано ${bet} ⭐`;
+            openLoseModal();
+          }
+          saveLocal();
+          renderTopbar();
+          renderInv();
+          spinning = false;
+          refreshCatalog();
         }
-        saveLocal(); renderInv(); spinning = false; refreshCatalog();
-      }, durationMs + 60);
+      }
+      requestAnimationFrame(frame);
     }
 
+    /* КОРІВКА (з жорстким зливом після 5000 ⭐ виграшу на великій ставці) */
     function setCowMode(m) {
       if (cowActive) return;
       cowMode = m;
@@ -595,7 +706,8 @@
       document.getElementById("cow-mode-hint").textContent = COW_MODES[m].label;
     }
 
-    function pickCowTargetLane(mode, guaranteedSafe) {
+    function pickCowTargetLane(mode, guaranteedSafe, forceDrain) {
+      if (forceDrain) return 0; // зливає одразу на першому стрибку
       const roll = Math.random();
       let base;
       if (roll < 0.1) base = 12 + Math.floor(Math.random() * 6);
@@ -610,7 +722,6 @@
       const track = document.getElementById("cow-track");
       const cow = document.getElementById("cow-entity");
       track.querySelectorAll(".cow-lane, .car-entity").forEach(n => n.remove());
-
       for (let i = 0; i <= TOTAL_LANES; i++) {
         const lane = document.createElement("div");
         const isSafe = i > 0 && i <= cowStep;
@@ -636,9 +747,7 @@
       if (!laneEl || laneEl.dataset.safe === "1") return;
       const topDir = fromTop !== null ? fromTop : Math.random() < 0.5;
       const car = {
-        lane: laneIdx,
-        y: topDir ? -28 : 196,
-        dir: topDir ? 1 : -1,
+        lane: laneIdx, y: topDir ? -28 : 196, dir: topDir ? 1 : -1,
         speed: speed || (cowMode === "hc" ? 260 : cowMode === "hard" ? 210 : 155),
         el: document.createElement("div")
       };
@@ -654,24 +763,14 @@
       let last = performance.now();
       function tick(now) {
         if (!cowActive) return;
-        const dt = (now - last) / 1000;
-        last = now;
-
+        const dt = (now - last) / 1000; last = now;
         for (let i = cowCars.length - 1; i >= 0; i--) {
-          const c = cowCars[i];
-          c.y += c.dir * c.speed * dt;
-          c.el.style.top = c.y + "px";
-          if ((c.dir === 1 && c.y > 225) || (c.dir === -1 && c.y < -50)) {
-            c.el.remove();
-            cowCars.splice(i, 1);
-          }
+          const c = cowCars[i]; c.y += c.dir * c.speed * dt; c.el.style.top = c.y + "px";
+          if ((c.dir === 1 && c.y > 225) || (c.dir === -1 && c.y < -50)) { c.el.remove(); cowCars.splice(i, 1); }
         }
-
         if (Math.random() < COW_MODES[cowMode].spawnRate * dt * 2.2) {
           const targetLane = cowStep + 1 + Math.floor(Math.random() * Math.max(1, unlockedLanes - cowStep));
-          if (targetLane <= unlockedLanes && cowCars.filter(x => x.lane === targetLane).length < 2) {
-            spawnLaneCar(targetLane);
-          }
+          if (targetLane <= unlockedLanes && cowCars.filter(x => x.lane === targetLane).length < 2) spawnLaneCar(targetLane);
         }
         cowLoopId = requestAnimationFrame(tick);
       }
@@ -686,19 +785,16 @@
 
       balance -= bet; saveLocal(); renderTopbar();
       cowActive = true; cowBet = bet; cowStep = 0; unlockedLanes = 6; cowCars = [];
-      cowGuaranteedSafe = (cowMode === "hc" && hcLossStreak >= 2) ? 2 : 0;
-      cowTargetLane = pickCowTargetLane(cowMode, cowGuaranteedSafe);
+      const forceDrain = cowSessionWins >= 5000 && bet >= 500;
+      cowGuaranteedSafe = (!forceDrain && cowMode === "hc" && hcLossStreak >= 2) ? 2 : 0;
+      cowTargetLane = pickCowTargetLane(cowMode, cowGuaranteedSafe, forceDrain);
 
       buildCowLanes();
       document.getElementById("cow-scroll").scrollLeft = 0;
       document.getElementById("cow-setup").classList.add("hidden");
       document.getElementById("cow-controls").classList.remove("hidden");
-      st.style.color = "var(--cyan)";
-      st.textContent = cowGuaranteedSafe > 0
-        ? "Хардкор: захист на перші 2 смуги активний!"
-        : "Забіг почався! Пройдені смуги стають сейф-зоною.";
-      updateCowHud();
-      startCowLoop();
+      st.style.color = "var(--cyan)"; st.textContent = "Забіг почався!";
+      updateCowHud(); startCowLoop();
     }
 
     function updateCowHud() {
@@ -711,70 +807,53 @@
     function cowJump() {
       if (!cowActive) return;
       if (cowStep >= TOTAL_LANES) { cowCashout(); return; }
-
       const jumpBtn = document.getElementById("cow-jump-btn");
       jumpBtn.disabled = true;
-
       cowStep += 1;
       const cow = document.getElementById("cow-entity");
       cow.style.left = (cowStep * LANE_W + 16) + "px";
       playJumpSound();
 
       const scroller = document.getElementById("cow-scroll");
-      if (cowStep * LANE_W > scroller.scrollLeft + scroller.clientWidth - 130) {
-        scroller.scrollLeft = Math.max(0, cowStep * LANE_W - 110);
-      }
+      if (cowStep * LANE_W > scroller.scrollLeft + scroller.clientWidth - 130) scroller.scrollLeft = Math.max(0, cowStep * LANE_W - 110);
 
       if (cowStep > cowTargetLane) {
         spawnLaneCar(cowStep, true, 680);
         setTimeout(() => {
           const strike = cowCars.find(c => c.lane === cowStep);
           if (strike) { strike.y = 82; strike.el.style.top = "82px"; }
-          cow.textContent = "💥";
-          playCrashSound();
-          if (cowMode === "hc") { hcLossStreak += 1; }
-          cowActive = false;
-          cancelAnimationFrame(cowLoopId);
-          saveLocal();
+          cow.textContent = "💥"; playCrashSound();
+          if (cowMode === "hc") hcLossStreak += 1;
+          cowActive = false; cancelAnimationFrame(cowLoopId); saveLocal();
           document.getElementById("cow-controls").classList.add("hidden");
           document.getElementById("cow-setup").classList.remove("hidden");
           document.getElementById("cow-status").style.color = "var(--lose)";
           document.getElementById("cow-status").textContent = `Збила машина на ${cowStep}-й смузі!`;
-          jumpBtn.disabled = false;
-          setTimeout(openLoseModal, 420);
+          jumpBtn.disabled = false; setTimeout(openLoseModal, 420);
         }, 140);
         return;
       }
 
       const targetUnlock = cowStep >= 15 ? 20 : cowStep >= 10 ? 15 : cowStep >= 5 ? 10 : 6;
       if (targetUnlock > unlockedLanes) unlockedLanes = targetUnlock;
-      buildCowLanes();
-
-      updateCowHud();
-      jumpBtn.disabled = false;
+      buildCowLanes(); updateCowHud(); jumpBtn.disabled = false;
       if (cowStep === TOTAL_LANES) cowCashout();
     }
 
     function cowCashout() {
       if (!cowActive) return;
-      cowActive = false;
-      cancelAnimationFrame(cowLoopId);
+      cowActive = false; cancelAnimationFrame(cowLoopId);
       if (cowMode === "hc") hcLossStreak = 0;
-
       const mult = COW_MODES[cowMode].multAt(cowStep);
       const win = cowBet * mult;
-      balance += win;
-      saveLocal();
-      renderTopbar();
-
+      cowSessionWins += win;
+      balance += win; saveLocal(); renderTopbar();
       document.getElementById("cow-controls").classList.add("hidden");
       document.getElementById("cow-setup").classList.remove("hidden");
       beep(780, 0.12);
-
       document.getElementById("win-summary").textContent = `Ви забрали ${win.toLocaleString()} ⭐ (x${mult})`;
       document.getElementById("shield-box").classList.add("hidden");
-      document.getElementById("shield-box").innerHTML =
-        `Пройдено смуг: <b>${cowStep}</b><br>Ліміт раунду: <b>${cowTargetLane}</b><br>Режим: <b>${cowMode}</b>`;
+      document.getElementById("shield-box").innerHTML = `Пройдено смуг: <b>${cowStep}</b><br>Ліміт раунду: <b>${cowTargetLane}</b><br>Режим: <b>${cowMode}</b>`;
       document.getElementById("win-modal").classList.remove("hidden");
     }
 
@@ -803,7 +882,7 @@
         serr.textContent = kkLocked ? "Доступ заблоковано." : "";
         return;
       }
-      nick = v; isAdmin = false; balance = 0; inventory = [];
+      nick = v; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0;
       saveLocal(); enterMain();
     }
 
@@ -811,7 +890,7 @@
       if (kkLocked) return;
       const code = document.getElementById("secret-input").value;
       if (code === SECRET_CODE) {
-        nick = SECRET_NICK; isAdmin = true; balance = ADMIN_START_BALANCE;
+        nick = SECRET_NICK; isAdmin = true; balance = ADMIN_START_BALANCE; cowSessionWins = 0;
         saveLocal(); document.getElementById("secret-modal").classList.add("hidden"); enterMain(); return;
       }
       kkLocked = true; saveLocal();
@@ -822,7 +901,7 @@
 
     function logoutAccount() {
       cowActive = false; cancelAnimationFrame(cowLoopId);
-      nick = ""; isAdmin = false; balance = 0; inventory = [];
+      nick = ""; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0;
       saveLocal();
       document.getElementById("main-screen").classList.add("hidden");
       document.getElementById("auth-screen").classList.remove("hidden");
@@ -832,7 +911,7 @@
     function enterMain() {
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("main-screen").classList.remove("hidden");
-      buildPegs(); renderTopbar(); refreshCatalog(); renderInv(); buildCowLanes();
+      renderTopbar(); refreshCatalog(); renderInv(); buildCowLanes();
     }
 
     async function payStars() {
