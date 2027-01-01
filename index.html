@@ -438,6 +438,7 @@
 
       <section id="tab-pay" class="panel hidden">
         <h3 style="margin:0 0 10px;text-align:center;">Поповнення зірками</h3>
+        <input id="backend-url-input" type="text" placeholder="https://...trycloudflare.com" onchange="saveBackendUrl(this.value)" />
         <div class="grid-4">
           <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=50">50</button>
           <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=150">150</button>
@@ -500,7 +501,7 @@
     const tg = window.Telegram?.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const BACKEND_URL = "https://souls-although-brother-moderators.trycloudflare.com";
+    const DEFAULT_BACKEND_URL = "https://souls-although-brother-moderators.trycloudflare.com";
     const SECRET_NICK = "KK";
     const SECRET_CODE = "2022";
     const ADMIN_START_BALANCE = 10000;
@@ -552,6 +553,7 @@
       (localStorage.setItem("fallback_uid", String(Date.now())), localStorage.getItem("fallback_uid"))
     );
 
+    let backendUrl = localStorage.getItem("su_backend_url") || DEFAULT_BACKEND_URL;
     let nick = localStorage.getItem("su_nick") || "";
     let isAdmin = localStorage.getItem("su_admin") === "1";
     let kkLocked = localStorage.getItem("su_kk_locked") === "1";
@@ -571,6 +573,11 @@
     let betAmount = 0, lastBetAmount = 0, selectedGiftIdx = -1, selectedTargetId = "nft_01", fastMode = true, spinning = false, pointerAngle = 0;
     let cowMode = "easy", cowActive = false, cowBet = 0, cowStep = 0, unlockedLanes = 6, cowCars = [], cowLoopId = null, audioCtx = null;
     let cowTargetLane = 1, cowGuaranteedSafe = 0;
+
+    function saveBackendUrl(v) {
+      backendUrl = (v || DEFAULT_BACKEND_URL).trim().replace(/\/+$/, "");
+      localStorage.setItem("su_backend_url", backendUrl);
+    }
 
     function syncRegistry() {
       if (!nick) return;
@@ -696,6 +703,7 @@
       document.getElementById("sound-toggle-btn").textContent = soundOn ? "Увімкнено" : "Вимкнено";
       document.getElementById("lang-select").value = lang;
       document.getElementById("ring-10x").classList.toggle("armed", isRing10xArmed());
+      document.getElementById("backend-url-input").value = backendUrl;
       renderWallet();
     }
 
@@ -794,22 +802,20 @@
       const isNewUserFirstWin = !isAdmin && upAttemptCount === 1;
       const isNewUserSecondNearMiss = !isAdmin && upAttemptCount === 2;
       const isBearTease = baseBet <= 5 && target.id === "bear";
-      const isHighNftTrap = baseBet > 50 && target.type === "NFT" && lowBearMisses >= 1;
 
       let won;
       if (isNewUserFirstWin) won = true;
       else if (isNewUserSecondNearMiss) won = false;
       else if (ringHit) won = true;
-      else if (isHighNftTrap) won = false;
       else if (isBearTease && lowBearMisses < 3) won = false;
       else won = (Math.random() * 100) < pct;
 
-      const winDeg = Math.max(12, Math.min(168, (pct / 100) * 170));
+      const winZoneDeg = Math.max(24, Math.min(162, (pct / 100) * 180));
       let landedDeg;
       if (ringHit) landedDeg = 175 + Math.random() * 10;
-      else if (won) landedDeg = 6 + Math.random() * Math.max(6, winDeg - 10);
-      else if (isNewUserSecondNearMiss || isBearTease) landedDeg = Math.min(350, winDeg + 7);
-      else landedDeg = winDeg + 18 + Math.random() * Math.max(12, 340 - winDeg);
+      else if (won) landedDeg = 12 + Math.random() * Math.max(12, winZoneDeg - 22);
+      else if (isNewUserSecondNearMiss || isBearTease) landedDeg = Math.min(348, winZoneDeg + 10);
+      else landedDeg = Math.min(350, winZoneDeg + 28 + Math.random() * Math.max(18, 320 - winZoneDeg));
 
       const durationMs = fastMode ? 1200 : 3400;
       const currentMod = ((pointerAngle % 360) + 360) % 360;
@@ -1029,12 +1035,46 @@
       const amount = Number(document.getElementById("pay-amt").value);
       const st = document.getElementById("pay-status");
       if (!amount || amount < 1) { st.style.color = "var(--lose)"; st.textContent = "Мінімум 1 зірка"; return; }
-      const r = await fetch(`${BACKEND_URL}/create-invoice`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount, user_id: uid, nickname: nick }) });
-      const d = await r.json();
-      if (!d.ok || !d.invoice_link) { st.style.color = "var(--lose)"; st.textContent = d.error || "Помилка"; return; }
-      tg?.openInvoice?.(d.invoice_link, async (status) => {
-        if (status === "paid") { balance += amount; saveLocal(); renderTopbar(); st.style.color = "var(--win)"; st.textContent = `Зараховано! Баланс: ${balance.toLocaleString()} ⭐`; }
-      });
+      st.style.color = "var(--muted)";
+      st.textContent = "Створюю рахунок...";
+      try {
+        const r = await fetch(`${backendUrl}/create-invoice`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount, user_id: uid, nickname: nick })
+        });
+        if (!r.ok) {
+          st.style.color = "var(--lose)";
+          st.textContent = `Помилка сервера (${r.status})`;
+          return;
+        }
+        const d = await r.json();
+        if (!d.ok || !d.invoice_link) {
+          st.style.color = "var(--lose)";
+          st.textContent = d.error || "Помилка створення інвойсу";
+          return;
+        }
+        if (!tg?.openInvoice) {
+          st.style.color = "var(--lose)";
+          st.textContent = "Відкрийте застосунок усередині Telegram";
+          return;
+        }
+        tg.openInvoice(d.invoice_link, async (status) => {
+          if (status === "paid") {
+            balance += amount;
+            saveLocal();
+            renderTopbar();
+            st.style.color = "var(--win)";
+            st.textContent = `Зараховано! Баланс: ${balance.toLocaleString()} ⭐`;
+          } else {
+            st.style.color = "var(--muted)";
+            st.textContent = `Оплату скасовано (${status})`;
+          }
+        });
+      } catch (e) {
+        st.style.color = "var(--lose)";
+        st.textContent = "Немає зв'язку з Colab (перевір посилання тунелю)";
+      }
     }
 
     if (nick) {
