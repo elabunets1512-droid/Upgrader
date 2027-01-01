@@ -7,1086 +7,812 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #060913;
-      --surface: #0e1628;
-      --surface-2: #16223c;
-      --border: rgba(250, 204, 21, 0.24);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #facc15;
-      --gold-bright: #fef08a;
-      --win: #22c55e;
-      --lose: #ef4444;
-      --cyan: #38bdf8;
+      --bg: #0a0d14;
+      --bg-2: #121724;
+      --card: #161c2c;
+      --card-2: #1d253a;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #f5b942;
+      --accent-2: #38d9a9;
+      --accent-3: #5c7cfa;
+      --danger: #ff5c6c;
+      --text: #f4f7fb;
+      --muted: #93a0b8;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body {
-      margin: 0; padding: 12px; min-height: 100vh; color: var(--text);
-      background: radial-gradient(600px 320px at 50% -10%, rgba(250, 204, 21, 0.16), transparent 70%), var(--bg);
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-    }
-    .hidden { display: none !important; }
-    .app-shell { max-width: 460px; margin: 0 auto; padding-bottom: 32px; }
-
-    .topbar {
-      position: sticky; top: 8px; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 18px;
-      background: rgba(14, 22, 40, 0.96); border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); margin-bottom: 12px;
-    }
-    .user-pill { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; }
-    .admin-tag {
-      padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 900;
-      background: rgba(250, 204, 21, 0.2); color: var(--gold-bright); border: 1px solid rgba(250, 204, 21, 0.45);
-    }
-    .topbar-right { display: flex; align-items: center; gap: 6px; }
-    .balance-chip {
-      display: flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
-      background: linear-gradient(135deg, rgba(250,204,21,0.22), rgba(180,83,9,0.18));
-      border: 1px solid rgba(250,204,21,0.48); color: var(--gold-bright); font-weight: 900; font-size: 14px; white-space: nowrap;
-    }
-    .logout-btn {
-      padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.4);
-      background: rgba(239, 68, 68, 0.14); color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .nav-btn {
-      padding: 10px 4px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.08);
-      background: var(--surface); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #182238 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 32px;
     }
-    .nav-btn.active { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: #090d16; border-color: transparent; }
 
-    .panel {
-      background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 22px; padding: 15px; margin-bottom: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
     }
-    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
-    .panel-head strong { color: var(--text); }
 
-    .wallet-stage { perspective: 900px; margin-bottom: 12px; }
-    .blue-wallet-card {
-      position: relative; border-radius: 22px; padding: 18px;
-      background: linear-gradient(135deg, #2563eb 0%, #0284c7 52%, #0369a1 100%);
-      border: 1px solid rgba(186, 230, 253, 0.45);
-      box-shadow: 0 16px 34px rgba(2, 132, 199, 0.38);
-      transform-style: preserve-3d; transition: transform 0.22s ease-out;
-      touch-action: none; user-select: none; overflow: hidden;
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .blue-wallet-card::after {
-      content: ""; position: absolute; inset: -40%;
-      background: radial-gradient(circle at 75% 20%, rgba(255,255,255,0.28), transparent 55%);
-      pointer-events: none;
-    }
-    .wallet-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; z-index: 2; }
-    .wallet-user { display: flex; align-items: center; gap: 10px; }
-    .tg-avatar {
-      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
-      border: 2px solid rgba(255,255,255,0.75); background: rgba(6, 9, 19, 0.45);
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; color: #fff;
-    }
-    .wallet-label { font-size: 11px; color: rgba(224, 242, 254, 0.85); text-transform: uppercase; letter-spacing: 0.06em; }
-    .wallet-name { font-size: 15px; font-weight: 800; color: #fff; }
-    .wallet-badge { padding: 4px 10px; border-radius: 999px; background: rgba(6,9,19,0.28); font-size: 11px; font-weight: 800; color: #e0f2fe; }
-    .wallet-balance-row { margin-top: 16px; position: relative; z-index: 2; }
-    .wallet-balance-row small { color: rgba(224,242,254,0.85); font-size: 12px; }
-    .wallet-balance-row strong { display: block; font-size: 30px; font-weight: 900; color: #fff; line-height: 1.15; margin-top: 2px; }
-    .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; position: relative; z-index: 2; }
-    .wallet-btn {
-      padding: 11px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(6, 9, 19, 0.34); color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-    }
-    .wallet-btn.primary { background: #fff; color: #0c4a6e; border-color: #fff; }
-    .withdraw-box { padding: 13px; border-radius: 16px; background: #080d1a; border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 12px; }
 
-    .wheel-wrap { position: relative; width: 274px; height: 274px; margin: 8px auto 16px; display: flex; align-items: center; justify-content: center; }
-    .wheel-circle {
-      position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
-      border: 6px solid #334155; background: #0a1120;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.6), inset 0 0 28px rgba(0,0,0,0.65);
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    .liquid-bottom-fill {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
-      background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #ca8a04 100%);
-      border-top: 3px solid #fff; transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1); z-index: 1;
-    }
-    .wheel-grid-lines {
-      position: absolute; inset: 0; z-index: 2; pointer-events: none;
-      background-image: repeating-linear-gradient(to top, rgba(255,255,255,0.16) 0 1px, transparent 1px 27px);
-    }
-    .golden-ring-10x {
-      position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
-      width: 64px; height: 64px; border-radius: 50%; border: 3px solid #fef08a;
-      background: rgba(250, 204, 21, 0.16); box-shadow: 0 0 18px rgba(250, 204, 21, 0.75);
-      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #fff;
-      z-index: 4; pointer-events: none; opacity: 0.25;
-    }
-    .golden-ring-10x.armed { opacity: 1; animation: pulseRing 1.1s infinite alternate; }
-    @keyframes pulseRing {
-      from { box-shadow: 0 0 10px rgba(250,204,21,0.55); transform: translateX(-50%) scale(1); }
-      to { box-shadow: 0 0 24px rgba(254,240,138,0.95); transform: translateX(-50%) scale(1.07); }
-    }
-    .wheel-center-info { position: relative; z-index: 3; text-align: center; padding: 10px; text-shadow: 0 2px 12px rgba(0,0,0,0.85); }
-    .wheel-pct { font-size: 40px; font-weight: 900; line-height: 1; color: #fff; }
-    .wheel-item {
-      font-size: 13px; font-weight: 800; color: #090d16; background: rgba(254,240,138,0.92);
-      padding: 3px 9px; border-radius: 999px; margin-top: 6px; display: inline-block;
-    }
-    .pointer-pivot { position: absolute; inset: -14px; pointer-events: none; z-index: 6; will-change: transform; transform: rotate(0deg); }
-    .pointer-svg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 30px; height: 50px; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.65)); }
 
-    .controls-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .bolt-btn { width: 48px; height: 46px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.14); background: var(--surface-2); color: #94a3b8; font-size: 21px; cursor: pointer; flex-shrink: 0; }
-    .bolt-btn.active { background: rgba(250,204,21,0.22); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 16px rgba(250,204,21,0.45); }
-    .upgrade-big-btn { flex: 1; height: 48px; border-radius: 15px; border: 0; cursor: pointer; font-weight: 900; font-size: 16px; letter-spacing: 0.06em; color: #090d16; background: linear-gradient(180deg, var(--gold-bright), var(--gold)); }
-    .upgrade-big-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-
-    .summary-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .picker-card {
-      padding: 12px; border-radius: 16px; background: #080d1a;
-      border: 1px solid rgba(255,255,255,0.1); text-align: left; cursor: pointer; color: var(--text);
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), #ff7b54);
+      color: #111;
+      font-weight: 900;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .picker-card small { display: block; color: var(--muted); font-size: 11px; }
-    .picker-card strong { display: block; font-size: 15px; margin-top: 3px; }
-    .picker-card span { display: block; font-size: 12px; color: var(--gold-bright); font-weight: 800; margin-top: 3px; }
 
-    .sheet-bg { position: fixed; inset: 0; z-index: 70; background: rgba(2, 6, 23, 0.78); display: flex; align-items: flex-end; justify-content: center; }
-    .sheet-panel {
-      width: 100%; max-width: 460px; height: 75vh;
-      background: var(--surface); border-top-left-radius: 24px; border-top-right-radius: 24px;
-      border: 1px solid rgba(255,255,255,0.12); padding: 16px; display: flex; flex-direction: column; overflow: hidden;
+    .user-meta {
+      min-width: 0;
     }
-    .sheet-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .sheet-body { flex: 1; overflow-y: auto; padding-top: 12px; }
-    .sheet-layout { display: grid; grid-template-columns: 112px 1fr; gap: 10px; min-height: 220px; }
-    .sheet-side { display: flex; flex-direction: column; gap: 6px; }
-    .sheet-center-empty {
-      display: flex; align-items: center; justify-content: center; text-align: center;
-      min-height: 200px; padding: 16px; border-radius: 16px;
-      background: #080d1a; border: 1px dashed rgba(255,255,255,0.14); color: var(--muted); font-size: 13px;
+
+    .user-name {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .target-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .target-tile { padding: 10px; border-radius: 14px; background: #080d1a; border: 1px solid rgba(255,255,255,0.08); text-align: center; cursor: pointer; }
-    .target-tile.disabled { opacity: 0.35; cursor: not-allowed; }
-    .target-tile.active { border-color: var(--gold); }
 
-    .cow-road-scroll { position: relative; height: 196px; border-radius: 18px; overflow-x: auto; overflow-y: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0a101d; margin-bottom: 10px; scroll-behavior: smooth; }
-    .cow-track { position: relative; height: 100%; display: flex; width: max-content; }
-    .cow-lane { position: relative; width: 64px; height: 100%; flex-shrink: 0; border-right: 1px dashed rgba(255,255,255,0.14); background: linear-gradient(180deg, #131c30 0%, #1b2740 50%, #131c30 100%); }
-    .cow-lane.locked-lane { background: repeating-linear-gradient(45deg, #0b101b, #0b101b 8px, #121a2c 8px, #121a2c 16px); opacity: 0.32; }
-    .cow-lane.safe-lane { background: linear-gradient(180deg, rgba(34,197,94,0.14) 0%, rgba(16,185,129,0.06) 100%); }
-    .cow-lane-num { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); font-weight: 700; }
-    .cow-entity { position: absolute; top: 50%; left: 16px; transform: translateY(-50%); font-size: 32px; z-index: 6; transition: left 0.14s ease-out; pointer-events: none; }
-    .car-entity { position: absolute; left: 50%; transform: translateX(-50%); font-size: 26px; z-index: 5; pointer-events: none; }
-    .cow-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat-box { padding: 9px; border-radius: 13px; background: #080d1a; border: 1px solid rgba(255,255,255,0.07); text-align: center; }
-    .stat-box small { display: block; color: var(--muted); font-size: 11px; }
-    .stat-box strong { font-size: 15px; color: var(--gold-bright); }
-
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    input[type="number"], input[type="text"], input[type="password"], select {
-      width: 100%; padding: 11px 13px; border-radius: 13px;
-      border: 1px solid rgba(255,255,255,0.12); background: #070c17; color: #fff; font-size: 15px; outline: none; margin-bottom: 8px;
+    .user-sub {
+      font-size: 11px;
+      color: var(--muted);
     }
-    .btn-ghost { padding: 9px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; }
-    .btn-ghost.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.14); }
-    .btn-cyan { width: 100%; padding: 12px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 800; font-size: 14px; color: #06121d; background: linear-gradient(180deg, #7dd3fc, var(--cyan)); }
-    .btn-win { width: 100%; padding: 12px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 900; font-size: 14px; color: #052e16; background: linear-gradient(180deg, #86efac, var(--win)); }
-    .btn-gold { width: 100%; padding: 13px; border-radius: 14px; border: 0; cursor: pointer; font-weight: 900; font-size: 15px; color: #090d16; background: linear-gradient(180deg, var(--gold-bright), var(--gold)); }
-    .btn-danger { padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.16); color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer; }
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-    .inv-card { padding: 12px; border-radius: 14px; text-align: center; background: #080d1a; border: 1px solid rgba(255,255,255,0.08); }
-    .settings-divider { border-top: 1px solid rgba(255,255,255,0.09); margin: 16px 0 14px; padding-top: 14px; }
-    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: #080d1a; border: 1px solid rgba(255,255,255,0.07); margin-bottom: 8px; }
-    .admin-user-row { padding: 12px; border-radius: 14px; background: #080d1a; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
-    .status-line { text-align: center; font-weight: 800; min-height: 22px; margin-top: 8px; font-size: 13px; }
-    .err-line { text-align: center; color: var(--lose); min-height: 20px; font-size: 13px; margin-bottom: 6px; }
+    .balance-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
 
-    .modal-bg { position: fixed; inset: 0; z-index: 80; background: rgba(2, 6, 23, 0.84); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-box { width: 100%; max-width: 340px; padding: 22px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
-    .lose-box { min-height: 44vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-color: rgba(239, 68, 68, 0.45); }
+    /* Stats strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ff9f43);
+      color: #111;
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(255, 92, 108, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(255, 92, 108, 0.35);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--accent-2), #20c997);
+      color: #081915;
+      width: 100%;
+    }
+
+    /* Wheel */
+    .wheel-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 12px auto 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid var(--accent);
+      z-index: 5;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 0 32px rgba(92, 124, 250, 0.25);
+      transition: transform 3.2s cubic-bezier(0.14, 0.88, 0.22, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wheel-center {
+      position: absolute;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 3px solid var(--accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .wheel-center small {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Cow game */
+    .cow-arena {
+      background: linear-gradient(180deg, #162826 0%, #101722 100%);
+      border: 1px solid rgba(56, 217, 169, 0.25);
+      border-radius: 18px;
+      padding: 20px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .cow-emoji {
+      font-size: 68px;
+      line-height: 1;
+      margin-bottom: 8px;
+      transition: transform 0.22s ease;
+      display: inline-block;
+    }
+
+    .cow-emoji.bounce {
+      transform: scale(1.18) rotate(-6deg);
+    }
+
+    .shield-badge {
+      display: inline-block;
+      background: rgba(56, 217, 169, 0.14);
+      border: 1px solid rgba(56, 217, 169, 0.35);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* Status & History */
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text);
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+    }
+
+    .status.ok { border-color: rgba(56, 217, 169, 0.45); color: var(--accent-2); }
+    .status.bad { border-color: rgba(255, 92, 108, 0.45); color: var(--danger); }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .pos { color: var(--accent-2); font-weight: 800; }
+    .neg { color: var(--danger); font-weight: 800; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div id="auth-screen" class="panel" style="margin-top:42px;">
-      <h2 style="margin:0 0 6px;text-align:center;">Stars Upgrader</h2>
-      <p style="margin:0 0 14px;text-align:center;color:var(--muted);font-size:13px;">Введіть нікнейм для входу</p>
-      <input id="nick-input" type="text" maxlength="20" placeholder="Ваш нікнейм" />
-      <div id="auth-err" class="err-line"></div>
-      <button class="btn-gold" onclick="handleAuth()">Увійти</button>
+  <div class="app">
+    <!-- Top Bar -->
+    <div class="header">
+      <div class="user-box">
+        <div class="avatar" id="avatar">★</div>
+        <div class="user-meta">
+          <div class="user-name" id="nick">Player</div>
+          <div class="user-sub">Без бекенда • Локальний баланс</div>
+        </div>
+      </div>
+      <div class="balance-pill">★ <span id="balance">0</span></div>
     </div>
 
-    <div id="secret-modal" class="modal-bg hidden">
-      <div class="modal-box">
-        <h3 style="margin:0 0 10px;">Підтвердження</h3>
-        <input id="secret-input" type="password" placeholder="Введіть пароль" autocomplete="off" />
-        <div id="secret-err" class="err-line"></div>
-        <button id="secret-btn" class="btn-gold" onclick="submitSecret()">Підтвердити</button>
+    <!-- Stats -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-spins">0</div>
+        <div class="stat-lbl">Ігор</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-wins">0</div>
+        <div class="stat-lbl">Перемог</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-topup">0</div>
+        <div class="stat-lbl">Поповнено</div>
       </div>
     </div>
 
-    <div id="withdraw-confirm-modal" class="modal-bg hidden">
-      <div class="modal-box" style="border-color: rgba(239,68,68,0.5);">
-        <div style="font-size:44px;">⚠️</div>
-        <h3 style="margin:0;">Ви точно хочете вивести?</h3>
-        <p id="withdraw-confirm-text" style="margin:8px 0 14px;color:var(--muted);font-size:14px;">Це невідворотна дія.</p>
-        <div class="grid-2">
-          <button class="btn-ghost" onclick="closeWithdrawConfirm()">Скасувати</button>
-          <button class="btn-gold" onclick="confirmWithdraw()">Вивести</button>
-        </div>
-      </div>
+    <!-- Navigation -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="topup" onclick="switchTab('topup')">Поповнити</button>
+      <button class="tab-btn" data-tab="upgrade" onclick="switchTab('upgrade')">Апгрейд</button>
+      <button class="tab-btn" data-tab="cow" onclick="switchTab('cow')">Корівка</button>
+      <button class="tab-btn" data-tab="history" onclick="switchTab('history')">Історія</button>
     </div>
 
-    <div id="withdraw-done-modal" class="modal-bg hidden">
-      <div class="modal-box" style="border-color: rgba(56,189,248,0.5);">
-        <div style="font-size:46px;">✅</div>
-        <h3 style="margin:0;color:#7dd3fc;">Ваша заявка подана</h3>
-        <p style="margin:8px 0 14px;color:var(--muted);font-size:14px;">Очікуйте, найближчим часом ми вам її виплатимо.</p>
-        <button class="btn-cyan" onclick="document.getElementById('withdraw-done-modal').classList.add('hidden')">Ок</button>
+    <!-- TOPUP TAB (локальне поповнення без посилань та бекенда) -->
+    <section id="tab-topup" class="card">
+      <h2 class="card-title">Поповнення балансу</h2>
+      <p class="card-sub">Введіть скільки зірок хочете додати на баланс і натисніть «Поповнити».</p>
+
+      <label for="topup-amount">Сума поповнення</label>
+      <input id="topup-amount" type="number" min="1" max="1000000" step="1" value="100" />
+
+      <div class="quick-row">
+        <button class="btn btn-secondary" onclick="setTopupAmount(25)">+25</button>
+        <button class="btn btn-secondary" onclick="setTopupAmount(50)">+50</button>
+        <button class="btn btn-secondary" onclick="setTopupAmount(100)">+100</button>
+        <button class="btn btn-secondary" onclick="setTopupAmount(500)">+500</button>
       </div>
-    </div>
 
-    <div id="lose-modal" class="modal-bg hidden">
-      <div class="modal-box lose-box">
-        <div style="font-size:50px;">😔</div>
-        <h3 style="margin:0;color:#fca5a5;font-size:20px;">На жаль, ви не виграли</h3>
-        <p style="margin:0;color:var(--muted);font-size:15px;">Повезе в наступний раз</p>
-        <button class="btn-gold" style="margin-top:8px;" onclick="closeLoseModal()">Закрити</button>
-      </div>
-    </div>
+      <button class="btn btn-primary" onclick="handleTopup()">Поповнити</button>
+      <div id="topup-status" class="status">Готово до поповнення.</div>
+    </section>
 
-    <div id="win-modal" class="modal-bg hidden">
-      <div class="modal-box" style="border-color: rgba(34,197,94,0.5);">
-        <div style="font-size:48px;">🏆</div>
-        <h3 style="margin:0;color:#86efac;font-size:20px;">Вітаю, ви перемогли!</h3>
-        <p id="win-summary" style="margin:6px 0 12px;color:var(--muted);font-size:14px;"></p>
-        <div class="grid-2">
-          <button class="btn-cyan" onclick="toggleShieldInfo()">🛡️ Щиток</button>
-          <button class="btn-win" onclick="closeWinModal()">Ок</button>
-        </div>
-        <div id="shield-box" class="hidden" style="margin-top:12px;padding:10px;border-radius:12px;background:#080d1a;font-size:12px;color:var(--gold-bright);text-align:left;"></div>
-      </div>
-    </div>
+    <!-- UPGRADE TAB -->
+    <section id="tab-upgrade" class="card hidden">
+      <h2 class="card-title">Колесо Апгрейду</h2>
+      <p class="card-sub">Оберіть ставку та множник. Виграшний сектор — зелений.</p>
 
-    <div id="main-screen" class="hidden">
-      <header class="topbar">
-        <div class="user-pill">
-          <span id="ui-nick">👤 ...</span>
-          <span id="ui-admin" class="admin-tag hidden">ADMIN</span>
-        </div>
-        <div class="topbar-right">
-          <div class="balance-chip">⭐ <span id="ui-bal">0</span></div>
-          <button class="logout-btn" onclick="logoutAccount()">Вийти</button>
-        </div>
-      </header>
-
-      <nav class="nav">
-        <button id="nav-up" class="nav-btn active" onclick="switchTab('up')">Апгрейд</button>
-        <button id="nav-cow" class="nav-btn" onclick="switchTab('cow')">Корівка</button>
-        <button id="nav-profile" class="nav-btn" onclick="switchTab('profile')">Профіль</button>
-        <button id="nav-pay" class="nav-btn" onclick="switchTab('pay')">Поповнити</button>
-      </nav>
-
-      <section id="tab-up" class="panel">
-        <div class="panel-head">
-          <span><strong>Апгрейд</strong> (шанс ≥ 1%)</span>
-          <span id="up-spin-counter" style="color:var(--gold);font-weight:800;">Спін: 0</span>
-        </div>
-        <div class="wheel-wrap">
-          <div class="wheel-circle">
-            <div id="liquid-bottom-fill" class="liquid-bottom-fill"></div>
-            <div class="wheel-grid-lines"></div>
-            <div class="wheel-center-info">
-              <div id="wheel-pct" class="wheel-pct">0%</div>
-              <div id="wheel-item" class="wheel-item">Оберіть ціль</div>
-            </div>
-          </div>
-          <div id="ring-10x" class="golden-ring-10x">10x</div>
-          <div id="pointer-pivot" class="pointer-pivot">
-            <svg class="pointer-svg" viewBox="0 0 30 52" fill="none">
-              <circle cx="15" cy="41" r="7.5" fill="#090d16" stroke="#facc15" stroke-width="2.5" />
-              <path d="M15 2L27 29H19.5V39.5H10.5V29H3L15 2Z" fill="#fde047" stroke="#090d16" stroke-width="1.6" />
-            </svg>
-          </div>
-        </div>
-
-        <div class="controls-bar">
-          <button id="bolt-btn" class="bolt-btn active" title="Швидко / Повільно" onclick="toggleFastMode()">⚡</button>
-          <button id="upgrade-big-btn" class="upgrade-big-btn" onclick="runUpgrade()">UPGRADE</button>
-        </div>
-
-        <div class="summary-pair">
-          <button class="picker-card" onclick="openBetSheet()">
-            <small>Що ставлю</small>
-            <strong id="card-bet">Не обрано</strong>
-            <span id="card-bet-sub">Натисни для вибору</span>
-          </button>
-          <button class="picker-card" onclick="openTargetSheet()">
-            <small>Що хочу отримати</small>
-            <strong id="card-target">Оберіть ціль</strong>
-            <span id="card-target-sub">Шанс ≥ 1%</span>
-          </button>
-        </div>
-        <div id="up-status" class="status-line"></div>
-      </section>
-
-      <section id="tab-cow" class="panel hidden">
-        <div class="panel-head">
-          <span><strong>20 рядків · Режим</strong></span>
-          <span id="cow-mode-hint" style="color:var(--cyan);font-weight:700;">x2 кожні 4 стрибки</span>
-        </div>
-        <div class="grid-4">
-          <button id="mode-easy" class="btn-ghost active" onclick="setCowMode('easy')">Легкий</button>
-          <button id="mode-med" class="btn-ghost" onclick="setCowMode('med')">Середній</button>
-          <button id="mode-hard" class="btn-ghost" onclick="setCowMode('hard')">Важкий</button>
-          <button id="mode-hc" class="btn-ghost" onclick="setCowMode('hc')">Хардкор</button>
-        </div>
-        <div class="cow-stats">
-          <div class="stat-box"><small>Рядок</small><strong id="cow-step">0 / 20</strong></div>
-          <div class="stat-box"><small>Множник</small><strong id="cow-mult">x1</strong></div>
-          <div class="stat-box"><small>Потенціал</small><strong id="cow-payout">0 ⭐</strong></div>
-        </div>
-        <div id="cow-scroll" class="cow-road-scroll">
-          <div id="cow-track" class="cow-track">
-            <div id="cow-entity" class="cow-entity">🐄</div>
-          </div>
-        </div>
-        <div id="cow-setup">
-          <div class="panel-head">
-            <span><strong>Ставка у Корівці</strong></span>
-            <button class="chip" style="border:1px solid rgba(255,255,255,0.12);background:var(--surface-2);color:var(--muted);padding:4px 9px;border-radius:999px;font-size:11px;cursor:pointer;" onclick="setCowMaxBet()">Усі зірки</button>
-          </div>
-          <input id="cow-bet" type="number" min="1" value="50" />
-          <button class="btn-gold" onclick="startCowRun()">Старт забігу</button>
-        </div>
-        <div id="cow-controls" class="grid-2 hidden">
-          <button id="cow-jump-btn" class="btn-cyan" onclick="cowJump()">➡️ Стрибнути</button>
-          <button class="btn-win" onclick="cowCashout()">💰 Забрати</button>
-        </div>
-        <div id="cow-status" class="status-line"></div>
-      </section>
-
-      <section id="tab-profile" class="panel hidden">
-        <div class="wallet-stage">
-          <div id="blue-wallet-card" class="blue-wallet-card">
-            <div class="wallet-top">
-              <div class="wallet-user">
-                <div id="wallet-avatar" class="tg-avatar">?</div>
-                <div>
-                  <div class="wallet-label">Telegram Wallet</div>
-                  <div id="wallet-nick" class="wallet-name">—</div>
-                </div>
-              </div>
-              <div class="wallet-badge">STARS</div>
-            </div>
-            <div class="wallet-balance-row">
-              <small>Баланс гаманця</small>
-              <strong>⭐ <span id="wallet-bal">0</span></strong>
-            </div>
-            <div class="wallet-actions">
-              <button class="wallet-btn primary" onclick="switchTab('pay')">Поповнити</button>
-              <button class="wallet-btn" onclick="toggleWithdrawBox()">Вивести</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="withdraw-box" class="withdraw-box hidden">
-          <div class="panel-head" style="margin-bottom:8px;">
-            <span><strong>Оберіть відсоток виводу</strong></span>
-            <span id="withdraw-preview" style="color:var(--cyan);font-weight:800;">0 ⭐</span>
-          </div>
-          <div class="grid-4">
-            <button class="btn-ghost" onclick="askWithdraw(25)">25%</button>
-            <button class="btn-ghost" onclick="askWithdraw(50)">50%</button>
-            <button class="btn-ghost" onclick="askWithdraw(75)">75%</button>
-            <button class="btn-ghost" onclick="askWithdraw(100)">100%</button>
-          </div>
-        </div>
-
-        <h3 style="margin:6px 0 10px;text-align:center;">Інвентар</h3>
-        <div id="inv-empty" style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px;">У вас ще немає подарунків.</div>
-        <div id="inv-grid" class="inv-grid"></div>
-
-        <div id="admin-panel" class="settings-divider hidden">
-          <h3 style="margin:0 0 6px;text-align:center;color:var(--gold-bright);">Адмін-панель · Користувачі</h3>
-          <p style="margin:0 0 10px;text-align:center;color:var(--muted);font-size:11px;">Локальний реєстр цього пристрою (для всіх пристроїв потрібен бекенд)</p>
-          <div id="admin-users-list"></div>
-        </div>
-
-        <div class="settings-divider">
-          <h3 style="margin:0 0 10px;text-align:center;">Налаштування</h3>
-          <div class="setting-row">
-            <span style="font-size:14px;font-weight:700;">Мова</span>
-            <select id="lang-select" style="width:150px;margin:0;padding:8px 10px;" onchange="changeLang(this.value)">
-              <option value="uk">Українська</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-          <div class="setting-row">
-            <span style="font-size:14px;font-weight:700;">Звук</span>
-            <button id="sound-toggle-btn" class="btn-ghost" style="width:110px;" onclick="toggleSound()">Увімкнено</button>
-          </div>
-          <button class="btn-ghost" style="width:100%;padding:12px;margin-top:4px;" onclick="void(0)">Техпідтримка</button>
-        </div>
-      </section>
-
-      <section id="tab-pay" class="panel hidden">
-        <h3 style="margin:0 0 10px;text-align:center;">Поповнення зірками</h3>
-        <input id="backend-url-input" type="text" placeholder="https://...trycloudflare.com" onchange="saveBackendUrl(this.value)" />
-        <div class="grid-4">
-          <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=50">50</button>
-          <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=150">150</button>
-          <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=500">500</button>
-          <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=1000">1000</button>
-        </div>
-        <input id="pay-amt" type="number" min="1" value="50" />
-        <button class="btn-gold" onclick="payStars()">Оплатити Stars</button>
-        <div id="pay-status" class="status-line"></div>
-      </section>
-    </div>
-  </div>
-
-  <div id="bet-sheet" class="sheet-bg hidden" onclick="if(event.target===this)closeSheets()">
-    <div class="sheet-panel">
-      <div class="sheet-header">
-        <div>
-          <strong style="font-size:16px;">Що ставлю</strong>
-          <div style="font-size:12px;color:var(--muted);">Оберіть зірки або подарунок</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:11px;color:var(--muted);">Поставити</div>
-          <strong id="sheet-bet-top" style="color:var(--gold-bright);font-size:16px;">0 ⭐</strong>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <div id="wheel" class="wheel"></div>
+        <div class="wheel-center">
+          <span id="wheel-mult">x2.0</span>
+          <small id="wheel-chance">45%</small>
         </div>
       </div>
-      <div class="sheet-body">
-        <div class="sheet-layout">
-          <div class="sheet-side">
-            <button class="btn-ghost active">Ваші подарунки</button>
-            <button class="btn-ghost" onclick="setBetVal(25)">25 ⭐</button>
-            <button class="btn-ghost" onclick="setBetVal(100)">100 ⭐</button>
-            <button class="btn-ghost" onclick="setBetVal(balance)">Усі ⭐</button>
-          </div>
-          <div id="sheet-gifts-area"></div>
-        </div>
-        <div style="margin-top:14px;">
-          <input id="sheet-bet-input" type="number" min="0" placeholder="Введіть суму зірок" oninput="setBetVal(Number(this.value) || 0)" />
-          <button class="btn-gold" onclick="closeSheets()">Підтвердити ставку</button>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <div id="target-sheet" class="sheet-bg hidden" onclick="if(event.target===this)closeSheets()">
-    <div class="sheet-panel">
-      <div class="sheet-header">
-        <div>
-          <strong style="font-size:16px;">Що хочу отримати</strong>
-          <div style="font-size:12px;color:var(--muted);">Доступні цілі з шансом від 1%</div>
-        </div>
-        <button class="btn-ghost" onclick="closeSheets()">Закрити</button>
+      <label for="upg-bet">Ставка (★)</label>
+      <input id="upg-bet" type="number" min="1" step="1" value="20" />
+
+      <div class="quick-row">
+        <button class="btn btn-secondary" onclick="setUpgradeBet(10)">10</button>
+        <button class="btn btn-secondary" onclick="setUpgradeBet(50)">50</button>
+        <button class="btn btn-secondary" onclick="setUpgradeBetHalf()">1/2</button>
+        <button class="btn btn-secondary" onclick="setUpgradeBetMax()">MAX</button>
       </div>
-      <div class="sheet-body">
-        <div id="target-grid" class="target-grid"></div>
+
+      <label for="upg-mult">Множник</label>
+      <select id="upg-mult" onchange="updateWheelVisual()">
+        <option value="1.5" data-chance="0.62">x1.5 (шанс 62%)</option>
+        <option value="2" data-chance="0.45" selected>x2.0 (шанс 45%)</option>
+        <option value="3" data-chance="0.28">x3.0 (шанс 28%)</option>
+        <option value="5" data-chance="0.16">x5.0 (шанс 16%)</option>
+      </select>
+
+      <button id="spin-btn" class="btn btn-primary" onclick="spinWheel()">Крутити колесо</button>
+      <div id="upg-status" class="status">Оберіть ставку та крутіть.</div>
+    </section>
+
+    <!-- COW TAB -->
+    <section id="tab-cow" class="card hidden">
+      <h2 class="card-title">Корівка</h2>
+      <p class="card-sub">Ризикований режим із захистом великих ставок від 50 ★.</p>
+
+      <div class="cow-arena">
+        <div id="cow-emoji" class="cow-emoji">🐄</div>
+        <div><span class="shield-badge">🛡️ Захист великих ставок (50% кешбек при невдачі)</span></div>
+        <div style="font-size:13px;color:var(--muted);">Успішний удій дає x1.45 від ставки</div>
       </div>
-    </div>
+
+      <label for="cow-bet">Ставка (★)</label>
+      <input id="cow-bet" type="number" min="1" step="1" value="50" />
+
+      <div class="quick-row">
+        <button class="btn btn-secondary" onclick="setCowBet(20)">20</button>
+        <button class="btn btn-secondary" onclick="setCowBet(50)">50</button>
+        <button class="btn btn-secondary" onclick="setCowBet(100)">100</button>
+        <button class="btn btn-secondary" onclick="setCowBetMax()">MAX</button>
+      </div>
+
+      <button id="cow-btn" class="btn btn-green" onclick="playCow()">Подоїти корівку</button>
+      <div id="cow-status" class="status">Готово до раунду.</div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section id="tab-history" class="card hidden">
+      <h2 class="card-title">Історія операцій</h2>
+      <p class="card-sub">Останні 40 дій у локальному сховищі браузера.</p>
+
+      <div id="history-list" class="history-list"></div>
+
+      <div class="row-2">
+        <button class="btn btn-secondary" onclick="addBonus()">Бонус +25 ★</button>
+        <button class="btn btn-danger" onclick="resetAll()">Скинути прогрес</button>
+      </div>
+    </section>
   </div>
 
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    const DEFAULT_BACKEND_URL = "https://souls-although-brother-moderators.trycloudflare.com";
-    const SECRET_NICK = "KK";
-    const SECRET_CODE = "2022";
-    const ADMIN_START_BALANCE = 10000;
-    const BIG_BET_THRESHOLD = 10000;
-    const TOTAL_LANES = 20;
-    const LANE_W = 64;
+    const STORAGE_KEY = "stars_upgrader_full_v1";
+    let currentRotation = 0;
+    let isSpinning = false;
 
-    const ITEMS = [
-      { id: "bear", name: "Ведмедик", emoji: "🧸", price: 15, type: "Gift" },
-      { id: "heart", name: "Сердечко", emoji: "💝", price: 15, type: "Gift" },
-      { id: "gift", name: "Подарунок", emoji: "🎁", price: 25, type: "Gift" },
-      { id: "wine", name: "Пляшка вина", emoji: "🍾", price: 50, type: "Gift" },
-      { id: "cake", name: "Тортик", emoji: "🎂", price: 50, type: "Gift" },
-      { id: "diamond", name: "Алмазик", emoji: "💎", price: 100, type: "Gift" },
-      { id: "ring", name: "Каблучка", emoji: "💍", price: 100, type: "Gift" },
-      { id: "trophy", name: "Трофей", emoji: "🏆", price: 100, type: "Gift" },
-      { id: "nft_01", name: "Holo Tape", emoji: "📼", price: 300, type: "NFT" },
-      { id: "nft_02", name: "Golden Key", emoji: "🗝️", price: 450, type: "NFT" },
-      { id: "nft_03", name: "Lava Lamp", emoji: "🪔", price: 600, type: "NFT" },
-      { id: "nft_04", name: "Moon Pendant", emoji: "🌙", price: 800, type: "NFT" },
-      { id: "nft_05", name: "Pixel Sword", emoji: "⚔️", price: 1000, type: "NFT" },
-      { id: "nft_06", name: "Crystal Ball", emoji: "🎱", price: 1300, type: "NFT" },
-      { id: "nft_07", name: "Neon Mask", emoji: "🎭", price: 1600, type: "NFT" },
-      { id: "nft_08", name: "Signet Ring", emoji: "🪙", price: 2000, type: "NFT" },
-      { id: "nft_09", name: "Loot Bag", emoji: "🎒", price: 2500, type: "NFT" },
-      { id: "nft_10", name: "Cyber Visor", emoji: "🕶️", price: 3200, type: "NFT" },
-      { id: "nft_11", name: "Heart Locket", emoji: "🫀", price: 4000, type: "NFT" },
-      { id: "nft_12", name: "Perfume Bottle", emoji: "🧴", price: 5000, type: "NFT" },
-      { id: "nft_13", name: "Astro Helmet", emoji: "👨‍🚀", price: 6500, type: "NFT" },
-      { id: "nft_14", name: "Ion Gem", emoji: "🔮", price: 8500, type: "NFT" },
-      { id: "nft_15", name: "Durov's Cap", emoji: "🧢", price: 11000, type: "NFT" },
-      { id: "nft_16", name: "Star Crown", emoji: "👑", price: 15000, type: "NFT" },
-      { id: "nft_17", name: "Astral Shard", emoji: "💠", price: 22000, type: "NFT" },
-      { id: "nft_18", name: "Quantum Cube", emoji: "🧊", price: 30000, type: "NFT" },
-      { id: "nft_19", name: "Galaxy Core", emoji: "🌌", price: 40000, type: "NFT" },
-      { id: "nft_20", name: "Plush Pepe", emoji: "🐸", price: 50000, type: "NFT" }
-    ];
-
-    const COW_MODES = {
-      easy: { label: "x2 кожні 4 стрибки", spawnRate: 0.25, multAt: (s) => Math.pow(2, Math.floor(s / 4)) },
-      med:  { label: "x2 кожні 2 стрибки", spawnRate: 0.42, multAt: (s) => Math.pow(2, Math.floor(s / 2)) },
-      hard: { label: "x2 щострибка", spawnRate: 0.62, multAt: (s) => Math.pow(2, s) },
-      hc:   { label: "x2→x4→x8... до x20", spawnRate: 0.82, multAt: (s) => Math.min(20, Math.pow(2, s)) }
+    const DEFAULT_STATE = {
+      balance: 100,
+      spins: 0,
+      wins: 0,
+      totalTopup: 0,
+      history: []
     };
 
-    const tgUser = tg?.initDataUnsafe?.user;
-    const uid = tgUser?.id || Number(
-      localStorage.getItem("fallback_uid") ||
-      (localStorage.setItem("fallback_uid", String(Date.now())), localStorage.getItem("fallback_uid"))
-    );
+    const state = loadState();
 
-    let backendUrl = localStorage.getItem("su_backend_url") || DEFAULT_BACKEND_URL;
-    let nick = localStorage.getItem("su_nick") || "";
-    let isAdmin = localStorage.getItem("su_admin") === "1";
-    let kkLocked = localStorage.getItem("su_kk_locked") === "1";
-    let soundOn = localStorage.getItem("su_sound") !== "0";
-    let lang = localStorage.getItem("su_lang") || "uk";
-    let balance = Number(localStorage.getItem("su_bal") || 0);
-    let inventory = JSON.parse(localStorage.getItem("su_inv") || "[]");
-    let hcLossStreak = Number(localStorage.getItem("su_hc_losses") || 0);
-    let upSpinCount = Number(localStorage.getItem("su_up_spins") || 0);
-    let upAttemptCount = Number(localStorage.getItem("su_up_attempts") || 0);
-    let lowBearMisses = Number(localStorage.getItem("su_bear_misses") || 0);
-    let usersRegistry = JSON.parse(localStorage.getItem("su_users_registry") || "[]");
-    let pendingWithdrawPct = 0;
-    let cowSessionWins = 0;
-    let cowBigBetLossActive = false;
-
-    let betAmount = 0, lastBetAmount = 0, selectedGiftIdx = -1, selectedTargetId = "nft_01", fastMode = true, spinning = false, pointerAngle = 0;
-    let cowMode = "easy", cowActive = false, cowBet = 0, cowStep = 0, unlockedLanes = 6, cowCars = [], cowLoopId = null, audioCtx = null;
-    let cowTargetLane = 1, cowGuaranteedSafe = 0;
-
-    function saveBackendUrl(v) {
-      backendUrl = (v || DEFAULT_BACKEND_URL).trim().replace(/\/+$/, "");
-      localStorage.setItem("su_backend_url", backendUrl);
-    }
-
-    function syncRegistry() {
-      if (!nick) return;
-      const existing = usersRegistry.find(u => u.nick === nick);
-      if (existing) {
-        existing.balance = balance;
-        existing.giftsCount = inventory.length;
-        existing.giftsSummary = inventory.slice(0, 4).map(i => i.emoji).join(" ");
-      } else {
-        usersRegistry.unshift({ id: uid, nick, balance, giftsCount: inventory.length, giftsSummary: "", banned: false });
-      }
-      localStorage.setItem("su_users_registry", JSON.stringify(usersRegistry));
-    }
-
-    function saveLocal() {
-      localStorage.setItem("su_nick", nick);
-      localStorage.setItem("su_admin", isAdmin ? "1" : "0");
-      localStorage.setItem("su_kk_locked", kkLocked ? "1" : "0");
-      localStorage.setItem("su_sound", soundOn ? "1" : "0");
-      localStorage.setItem("su_lang", lang);
-      localStorage.setItem("su_bal", String(balance));
-      localStorage.setItem("su_inv", JSON.stringify(inventory));
-      localStorage.setItem("su_hc_losses", String(hcLossStreak));
-      localStorage.setItem("su_up_spins", String(upSpinCount));
-      localStorage.setItem("su_up_attempts", String(upAttemptCount));
-      localStorage.setItem("su_bear_misses", String(lowBearMisses));
-      syncRegistry();
-    }
-
-    function beep(freq, dur = 0.05, type = "triangle", vol = 0.05) {
-      if (!soundOn) return;
+    function loadState() {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq; g.gain.value = vol;
-        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
-      } catch (_) {}
-    }
-    function playJumpSound() { beep(460, 0.06, "sine", 0.06); setTimeout(() => beep(690, 0.07, "sine", 0.05), 55); }
-    function playCrashSound() { beep(150, 0.16, "sawtooth", 0.09); setTimeout(() => beep(95, 0.24, "square", 0.07), 110); }
-
-    function toggleSound() { soundOn = !soundOn; saveLocal(); renderTopbar(); if (soundOn) beep(640, 0.04); }
-    function changeLang(v) { lang = v; saveLocal(); }
-    function openLoseModal() { document.getElementById("lose-modal").classList.remove("hidden"); }
-    function closeLoseModal() { document.getElementById("lose-modal").classList.add("hidden"); }
-    function toggleShieldInfo() { document.getElementById("shield-box").classList.toggle("hidden"); }
-    function closeWinModal() { document.getElementById("win-modal").classList.add("hidden"); }
-    function toggleFastMode() { fastMode = !fastMode; document.getElementById("bolt-btn").classList.toggle("active", fastMode); beep(fastMode ? 760 : 420, 0.04); }
-    function isRing10xArmed() { return upSpinCount > 0 && upSpinCount % (isAdmin ? 10 : 50) === 0; }
-
-    function initWalletTilt() {
-      const card = document.getElementById("blue-wallet-card");
-      if (!card) return;
-      function tilt(clientX, clientY) {
-        const r = card.getBoundingClientRect();
-        const dx = (clientX - (r.left + r.width / 2)) / (r.width / 2);
-        const dy = (clientY - (r.top + r.height / 2)) / (r.height / 2);
-        card.style.transform = `rotateY(${dx * 11}deg) rotateX(${-dy * 11}deg) scale(1.02)`;
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!raw || typeof raw !== "object") return { ...DEFAULT_STATE };
+        return {
+          balance: Number.isFinite(Number(raw.balance)) ? Math.max(0, Math.floor(Number(raw.balance))) : 100,
+          spins: Number.isFinite(Number(raw.spins)) ? Math.max(0, Math.floor(Number(raw.spins))) : 0,
+          wins: Number.isFinite(Number(raw.wins)) ? Math.max(0, Math.floor(Number(raw.wins))) : 0,
+          totalTopup: Number.isFinite(Number(raw.totalTopup)) ? Math.max(0, Math.floor(Number(raw.totalTopup))) : 0,
+          history: Array.isArray(raw.history) ? raw.history.slice(0, 40) : []
+        };
+      } catch {
+        return { ...DEFAULT_STATE };
       }
-      function reset() { card.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)"; }
-      card.addEventListener("pointermove", e => tilt(e.clientX, e.clientY));
-      card.addEventListener("pointerleave", reset);
-      card.addEventListener("pointercancel", reset);
     }
 
-    function renderWallet() {
-      document.getElementById("wallet-nick").textContent = nick || "—";
-      document.getElementById("wallet-bal").textContent = balance.toLocaleString();
-      const av = document.getElementById("wallet-avatar");
-      if (tgUser?.photo_url) av.innerHTML = `<img src="${tgUser.photo_url}" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
-      else av.textContent = (nick || "U").slice(0, 1).toUpperCase();
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function toggleWithdrawBox() {
-      const box = document.getElementById("withdraw-box");
-      box.classList.toggle("hidden");
-      document.getElementById("withdraw-preview").textContent = `${balance.toLocaleString()} ⭐`;
-    }
-    function askWithdraw(pct) {
-      const amt = Math.floor((balance * pct) / 100);
-      if (amt <= 0) return;
-      pendingWithdrawPct = pct;
-      document.getElementById("withdraw-confirm-text").textContent = `Вивід ${pct}% (${amt.toLocaleString()} ⭐). Це невідворотна дія.`;
-      document.getElementById("withdraw-confirm-modal").classList.remove("hidden");
-    }
-    function closeWithdrawConfirm() { pendingWithdrawPct = 0; document.getElementById("withdraw-confirm-modal").classList.add("hidden"); }
-    function confirmWithdraw() {
-      const amt = Math.floor((balance * pendingWithdrawPct) / 100);
-      closeWithdrawConfirm();
-      if (amt <= 0) return;
-      balance -= amt; saveLocal(); renderTopbar(); renderWallet();
-      document.getElementById("withdraw-box").classList.add("hidden");
-      document.getElementById("withdraw-done-modal").classList.remove("hidden");
+    function addHistory(title, delta) {
+      const time = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+      state.history.unshift({ title, delta, time });
+      state.history = state.history.slice(0, 40);
     }
 
-    function renderAdminUsers() {
-      const panel = document.getElementById("admin-panel");
-      panel.classList.toggle("hidden", !isAdmin);
-      if (!isAdmin) return;
-      document.getElementById("admin-users-list").innerHTML = usersRegistry.map((u, idx) => `
-        <div class="admin-user-row">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div>
-              <strong>${u.nick}</strong> ${u.banned ? '<span style="color:#fca5a5;font-size:11px;">[BAN]</span>' : ''}
-              <div style="font-size:12px;color:var(--muted);">⭐ ${Number(u.balance || 0).toLocaleString()} · Подарків: ${u.giftsCount || 0} ${u.giftsSummary || ""}</div>
-            </div>
-            <button class="${u.banned ? 'btn-ghost' : 'btn-danger'}" onclick="toggleBanUser(${idx})">${u.banned ? 'Розблокувати' : 'Заблокувати'}</button>
-          </div>
-        </div>
-      `).join("");
-    }
-    function toggleBanUser(idx) {
-      if (!isAdmin || !usersRegistry[idx] || usersRegistry[idx].nick === SECRET_NICK) return;
-      usersRegistry[idx].banned = !usersRegistry[idx].banned;
-      localStorage.setItem("su_users_registry", JSON.stringify(usersRegistry));
-      renderAdminUsers();
+    function setStatus(id, text, type = "") {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "status" + (type ? " " + type : "");
     }
 
-    function renderTopbar() {
-      document.getElementById("ui-nick").textContent = "👤 " + nick;
-      document.getElementById("ui-admin").classList.toggle("hidden", !isAdmin);
-      document.getElementById("ui-bal").textContent = balance.toLocaleString();
-      document.getElementById("sound-toggle-btn").textContent = soundOn ? "Увімкнено" : "Вимкнено";
-      document.getElementById("lang-select").value = lang;
-      document.getElementById("ring-10x").classList.toggle("armed", isRing10xArmed());
-      document.getElementById("backend-url-input").value = backendUrl;
-      renderWallet();
-    }
+    function renderAll() {
+      const user = tg?.initDataUnsafe?.user;
+      const nick = user?.first_name || user?.username || "Player";
+      document.getElementById("nick").textContent = nick;
+      document.getElementById("avatar").textContent = nick.slice(0, 1).toUpperCase();
 
-    function getBaseBet() {
-      if (selectedGiftIdx >= 0 && inventory[selectedGiftIdx]) return inventory[selectedGiftIdx].price;
-      const active = Math.max(0, Math.min(balance, betAmount));
-      if (active > 0) return active;
-      return Math.max(0, Math.min(balance, lastBetAmount));
-    }
+      document.getElementById("balance").textContent = state.balance;
+      document.getElementById("stat-spins").textContent = state.spins;
+      document.getElementById("stat-wins").textContent = state.wins;
+      document.getElementById("stat-topup").textContent = state.totalTopup;
 
-    function computeUpgradePct(baseBet, target) {
-      if (!target || baseBet <= 0 || target.price <= baseBet) return 0;
-      const raw = (baseBet / target.price) * 100;
-      if (baseBet === 100 && target.id === "nft_01") return 33;
-      return Math.min(95, Number(raw.toFixed(1)));
-    }
-
-    function renderUpgrade() {
-      const target = ITEMS.find(i => i.id === selectedTargetId) || ITEMS[0];
-      const baseBet = getBaseBet();
-      const pct = computeUpgradePct(baseBet, target);
-
-      document.getElementById("up-spin-counter").textContent = `Спін: ${upSpinCount}`;
-      document.getElementById("card-bet").textContent = selectedGiftIdx >= 0
-        ? `${inventory[selectedGiftIdx].emoji} ${inventory[selectedGiftIdx].name}`
-        : (baseBet > 0 ? `${baseBet} ⭐` : "Не обрано");
-      document.getElementById("card-bet-sub").textContent = baseBet > 0 ? `Ставка: ${baseBet} ⭐` : "Натисни для вибору";
-      document.getElementById("card-target").textContent = `${target.emoji} ${target.name}`;
-      document.getElementById("card-target-sub").textContent = pct >= 1 ? `Шанс: ${pct}%` : "Потрібен шанс ≥ 1%";
-      document.getElementById("wheel-pct").textContent = pct + "%";
-      document.getElementById("wheel-item").textContent = `${target.emoji} ${target.name}`;
-      document.getElementById("liquid-bottom-fill").style.height = pct + "%";
-      document.getElementById("upgrade-big-btn").disabled = spinning || pct < 1;
-    }
-
-    function openBetSheet() {
-      const baseBet = getBaseBet();
-      document.getElementById("sheet-bet-top").textContent = `${baseBet} ⭐`;
-      document.getElementById("sheet-bet-input").value = selectedGiftIdx >= 0 ? "" : (betAmount || lastBetAmount || "");
-      const area = document.getElementById("sheet-gifts-area");
-      if (!inventory.length) {
-        area.innerHTML = `<div class="sheet-center-empty">У вас ще немає подарунків</div>`;
+      const list = document.getElementById("history-list");
+      if (!state.history.length) {
+        list.innerHTML = '<div class="history-item"><span style="color:var(--muted);">Поки що порожньо</span><span>—</span></div>';
       } else {
-        area.innerHTML = `<div class="target-grid">${inventory.map((it, idx) =>
-          `<div class="target-tile ${idx === selectedGiftIdx ? 'active' : ''}" onclick="selectGiftBet(${idx})"><div style="font-size:24px;">${it.emoji}</div><div>${it.name}</div><small>${it.price} ⭐</small></div>`
-        ).join("")}</div>`;
+        list.innerHTML = state.history.map(item => {
+          const sign = item.delta >= 0 ? "+" : "";
+          const cls = item.delta >= 0 ? "pos" : "neg";
+          return `
+            <div class="history-item">
+              <div>
+                <div>${escapeHtml(item.title)}</div>
+                <div style="font-size:11px;color:var(--muted);">${escapeHtml(item.time)}</div>
+              </div>
+              <div class="${cls}">${sign}${item.delta} ★</div>
+            </div>
+          `;
+        }).join("");
       }
-      document.getElementById("bet-sheet").classList.remove("hidden");
     }
-    function selectGiftBet(idx) {
-      selectedGiftIdx = idx;
-      betAmount = inventory[idx].price;
-      lastBetAmount = betAmount;
-      openBetSheet();
-      renderUpgrade();
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-    function setBetVal(val) {
-      selectedGiftIdx = -1;
-      betAmount = Math.max(0, Math.min(balance, Number(val) || 0));
-      if (betAmount > 0) lastBetAmount = betAmount;
-      document.getElementById("sheet-bet-top").textContent = `${betAmount} ⭐`;
-      renderUpgrade();
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      ["topup", "upgrade", "cow", "history"].forEach(name => {
+        document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
+      });
     }
-    function openTargetSheet() {
-      const baseBet = getBaseBet();
-      document.getElementById("target-grid").innerHTML = ITEMS.map(it => {
-        const pct = computeUpgradePct(baseBet, it);
-        const ok = pct >= 1;
-        return `<div class="target-tile ${!ok ? 'disabled' : ''} ${it.id === selectedTargetId ? 'active' : ''}" onclick="${ok ? `pickTarget('${it.id}')` : ''}">
-          <div style="font-size:26px;">${it.emoji}</div><div>${it.name}</div><small>${it.price} ⭐ · ${ok ? pct.toFixed(1) + '%' : '< 1%'}</small>
-        </div>`;
-      }).join("");
-      document.getElementById("target-sheet").classList.remove("hidden");
+
+    /* TOPUP */
+    function setTopupAmount(add) {
+      const input = document.getElementById("topup-amount");
+      const current = Math.max(0, parseInt(input.value || "0", 10) || 0);
+      input.value = current + add;
     }
-    function pickTarget(id) { selectedTargetId = id; closeSheets(); renderUpgrade(); }
-    function closeSheets() { document.getElementById("bet-sheet").classList.add("hidden"); document.getElementById("target-sheet").classList.add("hidden"); }
 
-    function runUpgrade() {
-      if (spinning) return;
-      const target = ITEMS.find(i => i.id === selectedTargetId) || ITEMS[0];
-      const baseBet = getBaseBet();
-      const pct = computeUpgradePct(baseBet, target);
-      if (pct < 1) return;
+    function handleTopup() {
+      const input = document.getElementById("topup-amount");
+      const amount = parseInt(input.value || "0", 10);
+      if (!Number.isFinite(amount) || amount < 1) {
+        setStatus("topup-status", "Введіть коректну суму від 1 зірки.", "bad");
+        return;
+      }
+      state.balance += amount;
+      state.totalTopup += amount;
+      addHistory("Поповнення балансу", amount);
+      saveState();
+      renderAll();
+      setStatus("topup-status", `Баланс поповнено на +${amount} ★.`, "ok");
+    }
 
-      spinning = true;
-      if (selectedGiftIdx >= 0) inventory.splice(selectedGiftIdx, 1);
-      else balance -= baseBet;
-      lastBetAmount = baseBet;
-      selectedGiftIdx = -1;
-      betAmount = 0;
-      upSpinCount += 1;
-      upAttemptCount += 1;
-      saveLocal(); renderTopbar(); renderUpgrade();
+    /* UPGRADE */
+    function getSelectedUpgrade() {
+      const sel = document.getElementById("upg-mult");
+      const mult = parseFloat(sel.value);
+      const chance = parseFloat(sel.selectedOptions[0]?.dataset?.chance || "0.45");
+      return { mult, chance };
+    }
 
-      const ringHit = isRing10xArmed() && Math.random() < (isAdmin ? 0.45 : 0.25);
-      const isNewUserFirstWin = !isAdmin && upAttemptCount === 1;
-      const isNewUserSecondNearMiss = !isAdmin && upAttemptCount === 2;
-      const isBearTease = baseBet <= 5 && target.id === "bear";
+    function updateWheelVisual() {
+      const { mult, chance } = getSelectedUpgrade();
+      const deg = Math.round(chance * 360);
+      const wheel = document.getElementById("wheel");
+      wheel.style.background = `conic-gradient(
+        var(--accent-2) 0deg ${deg}deg,
+        #263149 ${deg}deg 360deg
+      )`;
+      document.getElementById("wheel-mult").textContent = `x${mult}`;
+      document.getElementById("wheel-chance").textContent = `${Math.round(chance * 100)}%`;
+    }
 
-      let won;
-      if (isNewUserFirstWin) won = true;
-      else if (isNewUserSecondNearMiss) won = false;
-      else if (ringHit) won = true;
-      else if (isBearTease && lowBearMisses < 3) won = false;
-      else won = (Math.random() * 100) < pct;
+    function setUpgradeBet(val) {
+      document.getElementById("upg-bet").value = val;
+    }
 
-      const winZoneDeg = Math.max(24, Math.min(162, (pct / 100) * 180));
-      let landedDeg;
-      if (ringHit) landedDeg = 175 + Math.random() * 10;
-      else if (won) landedDeg = 12 + Math.random() * Math.max(12, winZoneDeg - 22);
-      else if (isNewUserSecondNearMiss || isBearTease) landedDeg = Math.min(348, winZoneDeg + 10);
-      else landedDeg = Math.min(350, winZoneDeg + 28 + Math.random() * Math.max(18, 320 - winZoneDeg));
+    function setUpgradeBetHalf() {
+      document.getElementById("upg-bet").value = Math.max(1, Math.floor(state.balance / 2));
+    }
 
-      const durationMs = fastMode ? 1200 : 3400;
-      const currentMod = ((pointerAngle % 360) + 360) % 360;
-      const targetAngle = pointerAngle + (fastMode ? 4 : 7) * 360 + ((landedDeg - currentMod + 360) % 360);
+    function setUpgradeBetMax() {
+      document.getElementById("upg-bet").value = Math.max(1, state.balance);
+    }
 
-      const pivot = document.getElementById("pointer-pivot");
-      pivot.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 0.88, 0.22, 1)`;
-      pivot.style.transform = `rotate(${targetAngle}deg)`;
+    function spinWheel() {
+      if (isSpinning) return;
+      const bet = parseInt(document.getElementById("upg-bet").value || "0", 10);
+      if (!Number.isFinite(bet) || bet < 1) {
+        setStatus("upg-status", "Введіть ставку від 1 ★.", "bad");
+        return;
+      }
+      if (bet > state.balance) {
+        setStatus("upg-status", "Недостатньо зірок на балансі.", "bad");
+        return;
+      }
+
+      const { mult, chance } = getSelectedUpgrade();
+      const win = Math.random() < chance;
+      const winDeg = chance * 360;
+
+      // Обираємо кут зупинки так, щоб стрілка вказувала у виграшний або програшний сектор
+      const targetAngleInWheel = win
+        ? 12 + Math.random() * Math.max(10, winDeg - 24)
+        : winDeg + 12 + Math.random() * Math.max(10, 360 - winDeg - 24);
+
+      const currentMod = ((currentRotation % 360) + 360) % 360;
+      const desiredMod = (360 - targetAngleInWheel) % 360;
+      const deltaRot = 360 * 5 + ((desiredMod - currentMod + 360) % 360);
+
+      isSpinning = true;
+      document.getElementById("spin-btn").disabled = true;
+      state.balance -= bet;
+      state.spins += 1;
+      saveState();
+      renderAll();
+      setStatus("upg-status", "Колесо крутиться...", "");
+
+      currentRotation += deltaRot;
+      document.getElementById("wheel").style.transform = `rotate(${currentRotation}deg)`;
 
       setTimeout(() => {
-        pointerAngle = targetAngle;
-        const st = document.getElementById("up-status");
-        if (won) {
-          const copies = ringHit ? 10 : 1;
-          for (let i = 0; i < Math.min(copies, 10); i++) inventory.unshift({ ...target });
-          if (ringHit) balance += baseBet * 10;
-          lowBearMisses = 0;
-          beep(660, 0.12); setTimeout(() => beep(880, 0.16), 100);
-          st.style.color = "var(--win)";
-          st.textContent = ringHit ? `ЗОЛОТЕ КІЛЬЦЕ 10x! +${(baseBet * 10).toLocaleString()} ⭐` : `Виграш! ${target.emoji} ${target.name}`;
+        if (win) {
+          const payout = Math.floor(bet * mult);
+          const net = payout - bet;
+          state.balance += payout;
+          state.wins += 1;
+          addHistory(`Апгрейд x${mult} (виграш)`, net);
+          setStatus("upg-status", `Перемога! Отримано ${payout} ★ (чистий +${net} ★).`, "ok");
         } else {
-          if (isBearTease) lowBearMisses += 1;
-          playCrashSound();
-          st.style.color = "var(--lose)";
-          st.textContent = (isNewUserSecondNearMiss || isBearTease) ? "Майже зайшло! Спробуй ще" : `Списано ${baseBet} ⭐`;
-          openLoseModal();
+          addHistory(`Апгрейд x${mult} (програш)`, -bet);
+          setStatus("upg-status", `Програш -${bet} ★. Спробуйте ще.`, "bad");
         }
-        saveLocal(); renderTopbar(); renderInv(); spinning = false; renderUpgrade();
-      }, durationMs + 60);
+        saveState();
+        renderAll();
+        isSpinning = false;
+        document.getElementById("spin-btn").disabled = false;
+      }, 3250);
     }
 
-    function setCowMode(m) {
-      if (cowActive) return; cowMode = m;
-      ["easy", "med", "hard", "hc"].forEach(k => {
-        const id = k === "easy" ? "mode-easy" : k === "med" ? "mode-med" : k === "hard" ? "mode-hard" : "mode-hc";
-        document.getElementById(id).classList.toggle("active", k === m);
-      });
-      document.getElementById("cow-mode-hint").textContent = COW_MODES[m].label;
+    /* COW */
+    function setCowBet(val) {
+      document.getElementById("cow-bet").value = val;
     }
-    function setCowMaxBet() { document.getElementById("cow-bet").value = String(Math.max(1, balance)); }
-    function pickCowTargetLane(mode, guaranteedSafe, forceTwoLaneCap) {
-      if (forceTwoLaneCap) return 2;
+
+    function setCowBetMax() {
+      document.getElementById("cow-bet").value = Math.max(1, state.balance);
+    }
+
+    function playCow() {
+      const bet = parseInt(document.getElementById("cow-bet").value || "0", 10);
+      if (!Number.isFinite(bet) || bet < 1) {
+        setStatus("cow-status", "Введіть ставку від 1 ★.", "bad");
+        return;
+      }
+      if (bet > state.balance) {
+        setStatus("cow-status", "Недостатньо зірок на балансі.", "bad");
+        return;
+      }
+
+      const cow = document.getElementById("cow-emoji");
+      cow.classList.remove("bounce");
+      void cow.offsetWidth;
+      cow.classList.add("bounce");
+
+      state.balance -= bet;
+      state.spins += 1;
+
       const roll = Math.random();
-      let base = roll < 0.1 ? 12 + Math.floor(Math.random() * 6) : (mode === "easy" ? 4 + Math.floor(Math.random() * 9) : (mode === "med" ? 2 + Math.floor(Math.random() * 8) : (mode === "hard" ? 1 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * 4))));
-      return Math.min(17, Math.max(guaranteedSafe, base));
-    }
-    function buildCowLanes() {
-      const track = document.getElementById("cow-track");
-      const cow = document.getElementById("cow-entity");
-      track.querySelectorAll(".cow-lane, .car-entity").forEach(n => n.remove());
-      for (let i = 0; i <= TOTAL_LANES; i++) {
-        const lane = document.createElement("div");
-        const isSafe = i > 0 && i <= cowStep;
-        lane.className = "cow-lane" + (i > unlockedLanes ? " locked-lane" : "") + (isSafe ? " safe-lane" : "");
-        lane.dataset.lane = String(i);
-        lane.innerHTML = `<div class="cow-lane-num">${i === 0 ? "START" : i}</div>`;
-        if (isSafe) {
-          lane.dataset.safe = "1";
-          const sign = document.createElement("div");
-          sign.textContent = "🛑"; sign.style.cssText = "position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:15px;";
-          lane.appendChild(sign);
-        }
-        track.appendChild(lane);
-      }
-      track.appendChild(cow); cow.textContent = "🐄"; cow.style.left = (cowStep * LANE_W + 16) + "px";
-    }
-    function spawnLaneCar(laneIdx, fromTop = null, speed = null) {
-      const laneEl = document.querySelector(`.cow-lane[data-lane="${laneIdx}"]`);
-      if (!laneEl || laneEl.dataset.safe === "1") return;
-      const topDir = fromTop !== null ? fromTop : Math.random() < 0.5;
-      const car = { lane: laneIdx, y: topDir ? -28 : 196, dir: topDir ? 1 : -1, speed: speed || (cowMode === "hc" ? 260 : cowMode === "hard" ? 210 : 155), el: document.createElement("div") };
-      car.el.className = "car-entity"; car.el.textContent = ["🚗", "🚕", "🚙", "🚚"][Math.floor(Math.random() * 4)];
-      car.el.style.top = car.y + "px"; laneEl.appendChild(car.el); cowCars.push(car);
-    }
-    function startCowLoop() {
-      cancelAnimationFrame(cowLoopId); let last = performance.now();
-      function tick(now) {
-        if (!cowActive) return;
-        const dt = (now - last) / 1000; last = now;
-        for (let i = cowCars.length - 1; i >= 0; i--) {
-          const c = cowCars[i]; c.y += c.dir * c.speed * dt; c.el.style.top = c.y + "px";
-          if ((c.dir === 1 && c.y > 225) || (c.dir === -1 && c.y < -50)) { c.el.remove(); cowCars.splice(i, 1); }
-        }
-        if (Math.random() < COW_MODES[cowMode].spawnRate * dt * 2.2) {
-          const targetLane = cowStep + 1 + Math.floor(Math.random() * Math.max(1, unlockedLanes - cowStep));
-          if (targetLane <= unlockedLanes && cowCars.filter(x => x.lane === targetLane).length < 2) spawnLaneCar(targetLane);
-        }
-        cowLoopId = requestAnimationFrame(tick);
-      }
-      cowLoopId = requestAnimationFrame(tick);
-    }
-    function startCowRun() {
-      if (cowActive) return;
-      const bet = Number(document.getElementById("cow-bet").value);
-      const st = document.getElementById("cow-status");
-      if (!bet || bet <= 0 || bet > balance) { st.style.color = "var(--lose)"; st.textContent = "Недостатньо зірок"; return; }
-      balance -= bet; saveLocal(); renderTopbar();
-      cowActive = true; cowBet = bet; cowStep = 0; unlockedLanes = 6; cowCars = [];
-      const isBigBet = !isAdmin && bet >= BIG_BET_THRESHOLD;
-      cowBigBetLossActive = isBigBet;
-      cowGuaranteedSafe = (!isBigBet && cowMode === "hc" && hcLossStreak >= 2) ? 2 : 0;
-      cowTargetLane = pickCowTargetLane(cowMode, cowGuaranteedSafe, isBigBet);
-      buildCowLanes(); document.getElementById("cow-scroll").scrollLeft = 0;
-      document.getElementById("cow-setup").classList.add("hidden"); document.getElementById("cow-controls").classList.remove("hidden");
-      st.style.color = "var(--cyan)"; st.textContent = "Забіг почався!"; updateCowHud(); startCowLoop();
-    }
-    function updateCowHud() {
-      const mult = COW_MODES[cowMode].multAt(cowStep);
-      document.getElementById("cow-step").textContent = `${cowStep} / ${TOTAL_LANES}`;
-      document.getElementById("cow-mult").textContent = "x" + mult;
-      document.getElementById("cow-payout").textContent = (cowBet * mult).toLocaleString() + " ⭐";
-    }
-    function cowJump() {
-      if (!cowActive) return;
-      if (cowStep >= TOTAL_LANES) { cowCashout(); return; }
-      const jumpBtn = document.getElementById("cow-jump-btn"); jumpBtn.disabled = true;
-      cowStep += 1; const cow = document.getElementById("cow-entity"); cow.style.left = (cowStep * LANE_W + 16) + "px"; playJumpSound();
-      const scroller = document.getElementById("cow-scroll");
-      if (cowStep * LANE_W > scroller.scrollLeft + scroller.clientWidth - 130) scroller.scrollLeft = Math.max(0, cowStep * LANE_W - 110);
-
-      if (cowStep > cowTargetLane) {
-        spawnLaneCar(cowStep, true, 680);
-        setTimeout(() => {
-          const strike = cowCars.find(c => c.lane === cowStep);
-          if (strike) { strike.y = 82; strike.el.style.top = "82px"; }
-          cow.textContent = "💥"; playCrashSound();
-          if (cowMode === "hc") hcLossStreak += 1;
-          if (cowBigBetLossActive) {
-            cowSessionWins = 0;
-            cowBigBetLossActive = false;
-          }
-          cowActive = false; cancelAnimationFrame(cowLoopId); saveLocal();
-          document.getElementById("cow-controls").classList.add("hidden"); document.getElementById("cow-setup").classList.remove("hidden");
-          document.getElementById("cow-status").style.color = "var(--lose)"; document.getElementById("cow-status").textContent = `Збила машина на ${cowStep}-й смузі!`;
-          jumpBtn.disabled = false; setTimeout(openLoseModal, 420);
-        }, 140);
-        return;
-      }
-
-      const targetUnlock = cowStep >= 15 ? 20 : cowStep >= 10 ? 15 : cowStep >= 5 ? 10 : 6;
-      if (targetUnlock > unlockedLanes) unlockedLanes = targetUnlock;
-      buildCowLanes(); updateCowHud(); jumpBtn.disabled = false;
-      if (cowStep === TOTAL_LANES) cowCashout();
-    }
-    function cowCashout() {
-      if (!cowActive) return;
-      cowActive = false; cancelAnimationFrame(cowLoopId);
-      if (cowMode === "hc") hcLossStreak = 0;
-      const mult = COW_MODES[cowMode].multAt(cowStep); const win = cowBet * mult;
-      cowSessionWins += win; balance += win; saveLocal(); renderTopbar();
-      document.getElementById("cow-controls").classList.add("hidden"); document.getElementById("cow-setup").classList.remove("hidden");
-      beep(780, 0.12);
-      document.getElementById("win-summary").textContent = `Ви забрали ${win.toLocaleString()} ⭐ (x${mult})`;
-      document.getElementById("shield-box").classList.add("hidden");
-      document.getElementById("shield-box").innerHTML = `Пройдено смуг: <b>${cowStep}</b><br>Ліміт раунду: <b>${cowTargetLane}</b><br>Режим: <b>${cowMode}</b>`;
-      document.getElementById("win-modal").classList.remove("hidden");
-    }
-
-    function renderInv() {
-      const grid = document.getElementById("inv-grid");
-      document.getElementById("inv-empty").classList.toggle("hidden", inventory.length > 0);
-      grid.innerHTML = inventory.map((it, idx) => {
-        const sell = Math.max(1, Math.floor(it.price * 0.7));
-        return `<div class="inv-card"><div style="font-size:28px;">${it.emoji}</div><div style="font-weight:800;font-size:13px;">${it.name}</div><div style="color:var(--muted);font-size:11px;">${it.price.toLocaleString()} ⭐</div><button class="btn-cyan" style="margin-top:8px;padding:7px;font-size:12px;" onclick="sellInv(${idx},${sell})">Продати ${sell} ⭐</button></div>`;
-      }).join("");
-    }
-    function sellInv(idx, val) { inventory.splice(idx, 1); balance += val; saveLocal(); renderTopbar(); renderInv(); }
-
-    function switchTab(t) {
-      ["up", "cow", "profile", "pay"].forEach(id => {
-        document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
-        document.getElementById("nav-" + id).classList.toggle("active", id === t);
-      });
-      if (t === "profile") { renderInv(); renderWallet(); renderAdminUsers(); }
-      if (t === "cow" && !cowActive) buildCowLanes();
-    }
-
-    function handleAuth() {
-      const v = document.getElementById("nick-input").value.trim();
-      const err = document.getElementById("auth-err"); err.textContent = "";
-      if (v.length < 2) { err.textContent = "Мінімум 2 символи"; return; }
-      const regUser = usersRegistry.find(u => u.nick === v);
-      if (regUser?.banned && v !== SECRET_NICK) { err.textContent = "Перезайдіть, будь ласка, щось не так"; return; }
-      if (v === SECRET_NICK) {
-        const m = document.getElementById("secret-modal"), inp = document.getElementById("secret-input"), btn = document.getElementById("secret-btn"), serr = document.getElementById("secret-err");
-        m.classList.remove("hidden"); inp.value = ""; inp.disabled = btn.disabled = kkLocked;
-        serr.textContent = kkLocked ? "Доступ заблоковано." : "";
-        return;
-      }
-      nick = v; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0; cowBigBetLossActive = false; upAttemptCount = 0; upSpinCount = 0; lowBearMisses = 0; lastBetAmount = 0;
-      saveLocal(); enterMain();
-    }
-    function submitSecret() {
-      if (kkLocked) return;
-      const code = document.getElementById("secret-input").value;
-      if (code === SECRET_CODE) {
-        nick = SECRET_NICK; isAdmin = true; balance = ADMIN_START_BALANCE; cowSessionWins = 0; cowBigBetLossActive = false;
-        saveLocal(); document.getElementById("secret-modal").classList.add("hidden"); enterMain(); return;
-      }
-      kkLocked = true; saveLocal();
-      document.getElementById("secret-input").disabled = true; document.getElementById("secret-btn").disabled = true;
-      document.getElementById("secret-err").textContent = "Невірний пароль. Спроби заблоковано.";
-    }
-    function logoutAccount() {
-      cowActive = false; cancelAnimationFrame(cowLoopId);
-      nick = ""; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0; cowBigBetLossActive = false;
-      localStorage.setItem("su_nick", ""); localStorage.setItem("su_admin", "0");
-      document.getElementById("main-screen").classList.add("hidden"); document.getElementById("auth-screen").classList.remove("hidden");
-      document.getElementById("nick-input").value = ""; document.getElementById("auth-err").textContent = "";
-    }
-    function enterMain() {
-      document.getElementById("auth-screen").classList.add("hidden"); document.getElementById("main-screen").classList.remove("hidden");
-      syncRegistry(); renderTopbar(); renderUpgrade(); renderInv(); buildCowLanes(); renderAdminUsers(); initWalletTilt();
-    }
-
-    async function payStars() {
-      const amount = Number(document.getElementById("pay-amt").value);
-      const st = document.getElementById("pay-status");
-      if (!amount || amount < 1) { st.style.color = "var(--lose)"; st.textContent = "Мінімум 1 зірка"; return; }
-      st.style.color = "var(--muted)";
-      st.textContent = "Створюю рахунок...";
-      try {
-        const r = await fetch(`${backendUrl}/create-invoice`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount, user_id: uid, nickname: nick })
-        });
-        if (!r.ok) {
-          st.style.color = "var(--lose)";
-          st.textContent = `Помилка сервера (${r.status})`;
-          return;
-        }
-        const d = await r.json();
-        if (!d.ok || !d.invoice_link) {
-          st.style.color = "var(--lose)";
-          st.textContent = d.error || "Помилка створення інвойсу";
-          return;
-        }
-        if (!tg?.openInvoice) {
-          st.style.color = "var(--lose)";
-          st.textContent = "Відкрийте застосунок усередині Telegram";
-          return;
-        }
-        tg.openInvoice(d.invoice_link, async (status) => {
-          if (status === "paid") {
-            balance += amount;
-            saveLocal();
-            renderTopbar();
-            st.style.color = "var(--win)";
-            st.textContent = `Зараховано! Баланс: ${balance.toLocaleString()} ⭐`;
-          } else {
-            st.style.color = "var(--muted)";
-            st.textContent = `Оплату скасовано (${status})`;
-          }
-        });
-      } catch (e) {
-        st.style.color = "var(--lose)";
-        st.textContent = "Немає зв'язку з Colab (перевір посилання тунелю)";
-      }
-    }
-
-    if (nick) {
-      const regUser = usersRegistry.find(u => u.nick === nick);
-      if (regUser?.banned && nick !== SECRET_NICK) {
-        logoutAccount();
-        document.getElementById("auth-err").textContent = "Перезайдіть, будь ласка, щось не так";
+      if (roll < 0.48) {
+        const payout = Math.floor(bet * 1.45);
+        const net = payout - bet;
+        state.balance += payout;
+        state.wins += 1;
+        addHistory("Корівка (удій)", net);
+        setStatus("cow-status", `Корівка дала ${payout} ★ (+${net} ★)!`, "ok");
+      } else if (bet >= 50 && roll < 0.86) {
+        const refund = Math.floor(bet * 0.5);
+        const net = refund - bet;
+        state.balance += refund;
+        addHistory("Корівка (захист 50%)", net);
+        setStatus("cow-status", `Спрацював захист великої ставки: повернуто ${refund} ★ (${net} ★).`, "");
       } else {
-        if (nick === SECRET_NICK && isAdmin) { balance = ADMIN_START_BALANCE; saveLocal(); }
-        enterMain();
+        addHistory("Корівка (мімо)", -bet);
+        setStatus("cow-status", `Невдача: -${bet} ★.`, "bad");
       }
+
+      saveState();
+      renderAll();
     }
+
+    /* HISTORY ACTIONS */
+    function addBonus() {
+      state.balance += 25;
+      addHistory("Щоденний бонус", 25);
+      saveState();
+      renderAll();
+    }
+
+    function resetAll() {
+      state.balance = DEFAULT_STATE.balance;
+      state.spins = 0;
+      state.wins = 0;
+      state.totalTopup = 0;
+      state.history = [];
+      saveState();
+      renderAll();
+      setStatus("topup-status", "Прогрес скинуто до 100 ★.", "");
+    }
+
+    updateWheelVisual();
+    renderAll();
   </script>
 </body>
 </html>
