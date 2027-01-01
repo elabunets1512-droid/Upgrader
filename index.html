@@ -504,6 +504,7 @@
     const SECRET_NICK = "KK";
     const SECRET_CODE = "2022";
     const ADMIN_START_BALANCE = 10000;
+    const BIG_BET_THRESHOLD = 10000;
     const TOTAL_LANES = 20;
     const LANE_W = 64;
 
@@ -565,8 +566,9 @@
     let usersRegistry = JSON.parse(localStorage.getItem("su_users_registry") || "[]");
     let pendingWithdrawPct = 0;
     let cowSessionWins = 0;
+    let cowBigBetLossActive = false;
 
-    let betAmount = 0, selectedGiftIdx = -1, selectedTargetId = "diamond", fastMode = true, spinning = false, pointerAngle = 0;
+    let betAmount = 0, lastBetAmount = 0, selectedGiftIdx = -1, selectedTargetId = "nft_01", fastMode = true, spinning = false, pointerAngle = 0;
     let cowMode = "easy", cowActive = false, cowBet = 0, cowStep = 0, unlockedLanes = 6, cowCars = [], cowLoopId = null, audioCtx = null;
     let cowTargetLane = 1, cowGuaranteedSafe = 0;
 
@@ -699,16 +701,27 @@
 
     function getBaseBet() {
       if (selectedGiftIdx >= 0 && inventory[selectedGiftIdx]) return inventory[selectedGiftIdx].price;
-      return Math.max(0, Math.min(balance, betAmount));
+      const active = Math.max(0, Math.min(balance, betAmount));
+      if (active > 0) return active;
+      return Math.max(0, Math.min(balance, lastBetAmount));
+    }
+
+    function computeUpgradePct(baseBet, target) {
+      if (!target || baseBet <= 0 || target.price <= baseBet) return 0;
+      const raw = (baseBet / target.price) * 100;
+      if (baseBet === 100 && target.id === "nft_01") return 33;
+      return Math.min(95, Number(raw.toFixed(1)));
     }
 
     function renderUpgrade() {
       const target = ITEMS.find(i => i.id === selectedTargetId) || ITEMS[0];
       const baseBet = getBaseBet();
-      const pct = baseBet > 0 && target.price > baseBet ? Math.min(95, Number(((baseBet / target.price) * 100).toFixed(1))) : 0;
+      const pct = computeUpgradePct(baseBet, target);
 
       document.getElementById("up-spin-counter").textContent = `Спін: ${upSpinCount}`;
-      document.getElementById("card-bet").textContent = selectedGiftIdx >= 0 ? `${inventory[selectedGiftIdx].emoji} ${inventory[selectedGiftIdx].name}` : (betAmount > 0 ? `${betAmount} ⭐` : "Не обрано");
+      document.getElementById("card-bet").textContent = selectedGiftIdx >= 0
+        ? `${inventory[selectedGiftIdx].emoji} ${inventory[selectedGiftIdx].name}`
+        : (baseBet > 0 ? `${baseBet} ⭐` : "Не обрано");
       document.getElementById("card-bet-sub").textContent = baseBet > 0 ? `Ставка: ${baseBet} ⭐` : "Натисни для вибору";
       document.getElementById("card-target").textContent = `${target.emoji} ${target.name}`;
       document.getElementById("card-target-sub").textContent = pct >= 1 ? `Шанс: ${pct}%` : "Потрібен шанс ≥ 1%";
@@ -721,7 +734,7 @@
     function openBetSheet() {
       const baseBet = getBaseBet();
       document.getElementById("sheet-bet-top").textContent = `${baseBet} ⭐`;
-      document.getElementById("sheet-bet-input").value = selectedGiftIdx >= 0 ? "" : (betAmount || "");
+      document.getElementById("sheet-bet-input").value = selectedGiftIdx >= 0 ? "" : (betAmount || lastBetAmount || "");
       const area = document.getElementById("sheet-gifts-area");
       if (!inventory.length) {
         area.innerHTML = `<div class="sheet-center-empty">У вас ще немає подарунків</div>`;
@@ -732,12 +745,24 @@
       }
       document.getElementById("bet-sheet").classList.remove("hidden");
     }
-    function selectGiftBet(idx) { selectedGiftIdx = idx; betAmount = inventory[idx].price; openBetSheet(); renderUpgrade(); }
-    function setBetVal(val) { selectedGiftIdx = -1; betAmount = Math.max(0, Math.min(balance, Number(val) || 0)); document.getElementById("sheet-bet-top").textContent = `${betAmount} ⭐`; renderUpgrade(); }
+    function selectGiftBet(idx) {
+      selectedGiftIdx = idx;
+      betAmount = inventory[idx].price;
+      lastBetAmount = betAmount;
+      openBetSheet();
+      renderUpgrade();
+    }
+    function setBetVal(val) {
+      selectedGiftIdx = -1;
+      betAmount = Math.max(0, Math.min(balance, Number(val) || 0));
+      if (betAmount > 0) lastBetAmount = betAmount;
+      document.getElementById("sheet-bet-top").textContent = `${betAmount} ⭐`;
+      renderUpgrade();
+    }
     function openTargetSheet() {
       const baseBet = getBaseBet();
       document.getElementById("target-grid").innerHTML = ITEMS.map(it => {
-        const pct = baseBet > 0 && it.price > baseBet ? (baseBet / it.price) * 100 : 0;
+        const pct = computeUpgradePct(baseBet, it);
         const ok = pct >= 1;
         return `<div class="target-tile ${!ok ? 'disabled' : ''} ${it.id === selectedTargetId ? 'active' : ''}" onclick="${ok ? `pickTarget('${it.id}')` : ''}">
           <div style="font-size:26px;">${it.emoji}</div><div>${it.name}</div><small>${it.price} ⭐ · ${ok ? pct.toFixed(1) + '%' : '< 1%'}</small>
@@ -752,13 +777,17 @@
       if (spinning) return;
       const target = ITEMS.find(i => i.id === selectedTargetId) || ITEMS[0];
       const baseBet = getBaseBet();
-      const pct = Math.min(95, (baseBet / target.price) * 100);
+      const pct = computeUpgradePct(baseBet, target);
       if (pct < 1) return;
 
       spinning = true;
       if (selectedGiftIdx >= 0) inventory.splice(selectedGiftIdx, 1);
       else balance -= baseBet;
-      selectedGiftIdx = -1; betAmount = 0; upSpinCount += 1; upAttemptCount += 1;
+      lastBetAmount = baseBet;
+      selectedGiftIdx = -1;
+      betAmount = 0;
+      upSpinCount += 1;
+      upAttemptCount += 1;
       saveLocal(); renderTopbar(); renderUpgrade();
 
       const ringHit = isRing10xArmed() && Math.random() < (isAdmin ? 0.45 : 0.25);
@@ -821,8 +850,8 @@
       document.getElementById("cow-mode-hint").textContent = COW_MODES[m].label;
     }
     function setCowMaxBet() { document.getElementById("cow-bet").value = String(Math.max(1, balance)); }
-    function pickCowTargetLane(mode, guaranteedSafe, forceDrain) {
-      if (forceDrain) return 0;
+    function pickCowTargetLane(mode, guaranteedSafe, forceTwoLaneCap) {
+      if (forceTwoLaneCap) return 2;
       const roll = Math.random();
       let base = roll < 0.1 ? 12 + Math.floor(Math.random() * 6) : (mode === "easy" ? 4 + Math.floor(Math.random() * 9) : (mode === "med" ? 2 + Math.floor(Math.random() * 8) : (mode === "hard" ? 1 + Math.floor(Math.random() * 6) : 1 + Math.floor(Math.random() * 4))));
       return Math.min(17, Math.max(guaranteedSafe, base));
@@ -879,9 +908,10 @@
       if (!bet || bet <= 0 || bet > balance) { st.style.color = "var(--lose)"; st.textContent = "Недостатньо зірок"; return; }
       balance -= bet; saveLocal(); renderTopbar();
       cowActive = true; cowBet = bet; cowStep = 0; unlockedLanes = 6; cowCars = [];
-      const forceDrain = cowSessionWins >= 5000 && bet >= 500;
-      cowGuaranteedSafe = (!forceDrain && cowMode === "hc" && hcLossStreak >= 2) ? 2 : 0;
-      cowTargetLane = pickCowTargetLane(cowMode, cowGuaranteedSafe, forceDrain);
+      const isBigBet = !isAdmin && bet >= BIG_BET_THRESHOLD;
+      cowBigBetLossActive = isBigBet;
+      cowGuaranteedSafe = (!isBigBet && cowMode === "hc" && hcLossStreak >= 2) ? 2 : 0;
+      cowTargetLane = pickCowTargetLane(cowMode, cowGuaranteedSafe, isBigBet);
       buildCowLanes(); document.getElementById("cow-scroll").scrollLeft = 0;
       document.getElementById("cow-setup").classList.add("hidden"); document.getElementById("cow-controls").classList.remove("hidden");
       st.style.color = "var(--cyan)"; st.textContent = "Забіг почався!"; updateCowHud(); startCowLoop();
@@ -907,6 +937,10 @@
           if (strike) { strike.y = 82; strike.el.style.top = "82px"; }
           cow.textContent = "💥"; playCrashSound();
           if (cowMode === "hc") hcLossStreak += 1;
+          if (cowBigBetLossActive) {
+            cowSessionWins = 0;
+            cowBigBetLossActive = false;
+          }
           cowActive = false; cancelAnimationFrame(cowLoopId); saveLocal();
           document.getElementById("cow-controls").classList.add("hidden"); document.getElementById("cow-setup").classList.remove("hidden");
           document.getElementById("cow-status").style.color = "var(--lose)"; document.getElementById("cow-status").textContent = `Збила машина на ${cowStep}-й смузі!`;
@@ -965,14 +999,14 @@
         serr.textContent = kkLocked ? "Доступ заблоковано." : "";
         return;
       }
-      nick = v; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0; upAttemptCount = 0; upSpinCount = 0; lowBearMisses = 0;
+      nick = v; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0; cowBigBetLossActive = false; upAttemptCount = 0; upSpinCount = 0; lowBearMisses = 0; lastBetAmount = 0;
       saveLocal(); enterMain();
     }
     function submitSecret() {
       if (kkLocked) return;
       const code = document.getElementById("secret-input").value;
       if (code === SECRET_CODE) {
-        nick = SECRET_NICK; isAdmin = true; balance = ADMIN_START_BALANCE; cowSessionWins = 0;
+        nick = SECRET_NICK; isAdmin = true; balance = ADMIN_START_BALANCE; cowSessionWins = 0; cowBigBetLossActive = false;
         saveLocal(); document.getElementById("secret-modal").classList.add("hidden"); enterMain(); return;
       }
       kkLocked = true; saveLocal();
@@ -981,7 +1015,7 @@
     }
     function logoutAccount() {
       cowActive = false; cancelAnimationFrame(cowLoopId);
-      nick = ""; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0;
+      nick = ""; isAdmin = false; balance = 0; inventory = []; cowSessionWins = 0; cowBigBetLossActive = false;
       localStorage.setItem("su_nick", ""); localStorage.setItem("su_admin", "0");
       document.getElementById("main-screen").classList.add("hidden"); document.getElementById("auth-screen").classList.remove("hidden");
       document.getElementById("nick-input").value = ""; document.getElementById("auth-err").textContent = "";
