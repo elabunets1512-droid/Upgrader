@@ -7,191 +7,148 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #050811;
-      --surface: #0d1424;
-      --surface-2: #141f36;
-      --glass: rgba(255, 255, 255, 0.045);
+      --bg: #060913;
+      --surface: #0e1628;
+      --surface-2: #16223c;
       --border: rgba(250, 204, 21, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
       --gold: #facc15;
       --gold-bright: #fef08a;
-      --amber: #b45309;
       --win: #22c55e;
       --lose: #ef4444;
       --cyan: #38bdf8;
     }
-    * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body {
       margin: 0;
       padding: 12px;
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(800px 420px at 50% -12%, rgba(250, 204, 21, 0.18), transparent 65%),
-        radial-gradient(600px 360px at 95% 15%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(600px 320px at 50% -10%, rgba(250, 204, 21, 0.14), transparent 70%),
         var(--bg);
+      -webkit-tap-highlight-color: transparent;
     }
     .hidden { display: none !important; }
-    .app-shell { max-width: 460px; margin: 0 auto; }
+    .app-shell { max-width: 460px; margin: 0 auto; padding-bottom: 24px; }
 
     /* Верхня панель */
     .topbar {
       position: sticky;
-      top: 10px;
+      top: 8px;
       z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       padding: 10px 12px;
-      border-radius: 20px;
-      background: rgba(13, 20, 36, 0.88);
-      backdrop-filter: blur(16px);
+      border-radius: 18px;
+      background: rgba(14, 22, 40, 0.96);
       border: 1px solid var(--border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       margin-bottom: 12px;
     }
     .user-pill { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 14px; min-width: 0; }
     .admin-tag {
-      padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 900;
+      padding: 2px 6px; border-radius: 999px; font-size: 10px; font-weight: 900;
       background: rgba(250, 204, 21, 0.2); color: var(--gold-bright); border: 1px solid rgba(250, 204, 21, 0.45);
     }
     .topbar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .icon-btn {
-      width: 34px; height: 34px; padding: 0; border-radius: 11px;
-      background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.1);
-      font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .logout-btn {
-      padding: 7px 10px; border-radius: 11px; border: 1px solid rgba(239, 68, 68, 0.4);
-      background: rgba(239, 68, 68, 0.14); color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
     .balance-chip {
       display: flex; align-items: center; gap: 5px;
-      padding: 7px 11px; border-radius: 999px;
-      background: linear-gradient(135deg, rgba(250,204,21,0.24), rgba(180,83,9,0.2));
-      border: 1px solid rgba(250,204,21,0.5);
+      padding: 6px 11px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(250,204,21,0.22), rgba(180,83,9,0.18));
+      border: 1px solid rgba(250,204,21,0.48);
       color: var(--gold-bright); font-weight: 900; font-size: 14px; white-space: nowrap;
+    }
+    .logout-btn {
+      padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
     /* Навігація */
     .nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .nav-btn {
-      padding: 10px 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 4px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.08);
       background: var(--surface); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
-      transition: all 0.15s ease;
     }
     .nav-btn.active {
       background: linear-gradient(180deg, var(--gold-bright), var(--gold));
       color: #090d16; border-color: transparent;
-      box-shadow: 0 6px 22px rgba(250, 204, 21, 0.32);
     }
 
     .panel {
-      background: linear-gradient(180deg, rgba(20,31,54,0.92), rgba(13,20,36,0.96));
+      background: var(--surface);
       border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 24px;
-      padding: 16px;
+      border-radius: 22px;
+      padding: 15px;
       margin-bottom: 12px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
     .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
     .panel-head strong { color: var(--text); }
 
     .chips { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
     .chip {
-      padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1);
-      background: var(--glass); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.1);
+      background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .chip.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.5); }
+    .chip.active { background: rgba(56,189,248,0.18); color: var(--cyan); border-color: rgba(56,189,248,0.45); }
 
-    .catalog { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .catalog { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
     .item-tile {
-      min-width: 106px; flex-shrink: 0; padding: 10px 8px; border-radius: 16px; text-align: center;
-      background: rgba(5,8,17,0.7); border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease;
+      min-width: 104px; flex-shrink: 0; padding: 10px 8px; border-radius: 15px; text-align: center;
+      background: #080d1a; border: 1px solid rgba(255,255,255,0.08); cursor: pointer;
     }
-    .item-tile.active {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold), 0 8px 22px rgba(250,204,21,0.22);
-      transform: translateY(-2px);
-    }
+    .item-tile.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
     .item-tile.locked { opacity: 0.35; cursor: not-allowed; }
     .item-emoji { font-size: 26px; }
     .item-name { font-size: 12px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-price { font-size: 11px; color: var(--gold); margin-top: 2px; font-weight: 800; }
 
-    /* ПРЕМІУМ КРУГЛЕ КОЛЕСО */
+    /* ЧЕСНЕ КРУГЛЕ КОЛЕСО (тільки жовта зона, без водички) */
     .wheel-showcase {
       position: relative;
-      width: 282px;
-      height: 282px;
+      width: 268px;
+      height: 268px;
       margin: 4px auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .wheel-glow {
-      position: absolute;
-      inset: 6px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(250,204,21,0.22) 0%, transparent 72%);
-      filter: blur(12px);
-      pointer-events: none;
-    }
     .wheel-outer-rim {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, #334155, #fef08a, #ca8a04, #334155, #facc15, #334155);
-      padding: 6px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0,0,0,0.6);
-    }
-    .wheel-track {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      overflow: hidden;
       background: #1e293b;
+      border: 6px solid #334155;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
-    /* Жовта зона заливається знизу вгору в самому колі */
-    .wheel-fill-bottom {
+    .wheel-zone-ring {
       position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 0%;
-      background: linear-gradient(180deg, rgba(254,240,138,0.92) 0%, rgba(250,204,21,0.78) 40%, rgba(202,138,4,0.88) 100%);
-      border-top: 2px solid rgba(255,255,255,0.8);
-      transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .wheel-ring-mask {
-      position: absolute;
-      inset: 14px;
+      inset: 6px;
       border-radius: 50%;
-      background: conic-gradient(var(--gold) 0% 50%, #273449 50% 100%);
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px));
-      opacity: 0.9;
+      background: conic-gradient(var(--gold) 0% 5%, #273449 5% 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 24px), #000 calc(100% - 23px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 24px), #000 calc(100% - 23px));
     }
     .pegs-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
     .peg {
       position: absolute;
       left: 50%; top: 50%;
-      width: 3px; height: 10px;
+      width: 3px; height: 9px;
       border-radius: 2px;
-      background: linear-gradient(180deg, #fff, #facc15);
-      box-shadow: 0 0 6px rgba(250,204,21,0.65);
+      background: rgba(255, 255, 255, 0.75);
     }
     .wheel-hub {
       position: relative;
       z-index: 4;
-      width: 174px;
-      height: 174px;
+      width: 168px;
+      height: 168px;
       border-radius: 50%;
-      background: radial-gradient(circle at 30% 25%, #1e2d4f 0%, #0a101f 75%);
-      border: 3px solid rgba(250,204,21,0.65);
-      box-shadow: inset 0 6px 24px rgba(0,0,0,0.8), 0 8px 24px rgba(0,0,0,0.55);
+      background: radial-gradient(circle at 30% 25%, #192642 0%, #090f1d 80%);
+      border: 2px solid rgba(250,204,21,0.55);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -199,44 +156,36 @@
       text-align: center;
       padding: 10px;
     }
-    .hub-pct {
-      font-size: 38px;
-      font-weight: 900;
-      line-height: 1;
-      background: linear-gradient(180deg, #ffffff, #fde047);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .hub-item { font-size: 13px; font-weight: 800; color: #fef08a; margin-top: 6px; }
+    .hub-pct { font-size: 38px; font-weight: 900; line-height: 1; color: var(--gold-bright); }
+    .hub-item { font-size: 13px; font-weight: 800; color: #fff; margin-top: 6px; }
     .hub-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
     .pointer-pivot {
       position: absolute;
-      inset: -12px;
+      inset: -10px;
       pointer-events: none;
       z-index: 6;
+      will-change: transform;
       transform: rotate(0deg);
     }
     .pointer-svg {
       position: absolute;
       top: 0; left: 50%;
       transform: translateX(-50%);
-      width: 28px; height: 48px;
-      filter: drop-shadow(0 5px 10px rgba(0,0,0,0.85));
+      width: 26px; height: 44px;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-    input[type="number"], input[type="text"], input[type="password"] {
-      width: 100%; padding: 12px 14px; border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.12); background: #070b15; color: #fff;
+    input[type="number"], input[type="text"], input[type="password"], select {
+      width: 100%; padding: 12px 14px; border-radius: 13px;
+      border: 1px solid rgba(255,255,255,0.12); background: #070c17; color: #fff;
       font-size: 15px; outline: none; margin-bottom: 8px;
     }
     .btn-gold {
       width: 100%; padding: 13px; border-radius: 14px; border: 0; cursor: pointer;
       font-weight: 900; font-size: 15px; color: #090d16;
       background: linear-gradient(180deg, var(--gold-bright), var(--gold));
-      box-shadow: 0 8px 24px rgba(250,204,21,0.28);
     }
     .btn-cyan {
       width: 100%; padding: 12px; border-radius: 14px; border: 0; cursor: pointer;
@@ -249,48 +198,87 @@
       background: linear-gradient(180deg, #86efac, var(--win));
     }
     .btn-ghost {
-      padding: 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+      padding: 9px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
       background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer;
     }
-    .btn-ghost.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.15); }
+    .btn-ghost.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.14); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    /* Корівка */
+    /* ГОРИЗОНТАЛЬНА КОРІВКА (рух зліва направо) */
     .cow-road {
-      position: relative; height: 220px; border-radius: 20px; overflow: hidden;
+      position: relative;
+      height: 190px;
+      border-radius: 18px;
+      overflow: hidden;
       border: 1px solid rgba(255,255,255,0.12);
-      background: repeating-linear-gradient(to bottom, #1e293b 0px, #1e293b 40px, #0f172a 40px, #0f172a 44px);
+      background:
+        repeating-linear-gradient(
+          to right,
+          #162033 0px, #162033 52px,
+          #0d1424 52px, #0d1424 56px
+        );
       margin-bottom: 10px;
     }
     .cow-entity {
-      position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
-      font-size: 36px; z-index: 5; transition: bottom 0.16s ease;
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 34px;
+      z-index: 5;
+      will-change: left;
+      transition: left 0.16s ease-out;
     }
-    .car-entity { position: absolute; font-size: 28px; z-index: 4; white-space: nowrap; }
+    .car-entity {
+      position: absolute;
+      font-size: 26px;
+      z-index: 4;
+      will-change: top;
+      pointer-events: none;
+    }
     .cow-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat-box { padding: 10px; border-radius: 14px; background: rgba(5,8,17,0.7); border: 1px solid rgba(255,255,255,0.07); text-align: center; }
+    .stat-box { padding: 9px; border-radius: 13px; background: #080d1a; border: 1px solid rgba(255,255,255,0.07); text-align: center; }
     .stat-box small { display: block; color: var(--muted); font-size: 11px; }
-    .stat-box strong { font-size: 16px; color: var(--gold-bright); }
+    .stat-box strong { font-size: 15px; color: var(--gold-bright); }
 
-    .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .inv-card { padding: 12px; border-radius: 16px; text-align: center; background: rgba(5,8,17,0.7); border: 1px solid rgba(255,255,255,0.08); }
+    .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .inv-card { padding: 12px; border-radius: 14px; text-align: center; background: #080d1a; border: 1px solid rgba(255,255,255,0.08); }
+
+    .settings-divider { border-top: 1px solid rgba(255,255,255,0.09); margin: 16px 0 14px; padding-top: 14px; }
+    .setting-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px; border-radius: 14px; background: #080d1a;
+      border: 1px solid rgba(255,255,255,0.07); margin-bottom: 8px;
+    }
+
     .status-line { text-align: center; font-weight: 800; min-height: 22px; margin-top: 8px; font-size: 13px; }
     .err-line { text-align: center; color: var(--lose); min-height: 20px; font-size: 13px; margin-bottom: 6px; }
 
+    /* Модальні вікна */
     .modal-bg {
       position: fixed; inset: 0; z-index: 60;
-      background: rgba(2,6,23,0.84); backdrop-filter: blur(8px);
+      background: rgba(2, 6, 23, 0.84);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      width: 100%; max-width: 350px; padding: 20px; border-radius: 22px;
-      background: var(--surface); border: 1px solid var(--border);
+      width: 100%; max-width: 340px; padding: 22px; border-radius: 22px;
+      background: var(--surface); border: 1px solid var(--border); text-align: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+    .lose-box {
+      min-height: 44vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border-color: rgba(239, 68, 68, 0.45);
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Екран входу -->
+    <!-- Вхід -->
     <div id="auth-screen" class="panel" style="margin-top:42px;">
       <h2 style="margin:0 0 6px;text-align:center;">Stars Upgrader</h2>
       <p style="margin:0 0 14px;text-align:center;color:var(--muted);font-size:13px;">Введіть нікнейм для входу</p>
@@ -299,17 +287,27 @@
       <button class="btn-gold" onclick="handleAuth()">Увійти</button>
     </div>
 
-    <!-- Модальне вікно пароля -->
+    <!-- Пароль -->
     <div id="secret-modal" class="modal-bg hidden">
       <div class="modal-box">
-        <h3 style="margin:0 0 10px;text-align:center;">Підтвердження</h3>
+        <h3 style="margin:0 0 10px;">Підтвердження</h3>
         <input id="secret-input" type="password" placeholder="Введіть пароль" autocomplete="off" />
         <div id="secret-err" class="err-line"></div>
         <button id="secret-btn" class="btn-gold" onclick="submitSecret()">Підтвердити</button>
       </div>
     </div>
 
-    <!-- Основний інтерфейс -->
+    <!-- Вікно програшу на пів екрану -->
+    <div id="lose-modal" class="modal-bg hidden">
+      <div class="modal-box lose-box">
+        <div style="font-size:50px;">😔</div>
+        <h3 style="margin:0;color:#fca5a5;font-size:20px;">На жаль, ви не виграли</h3>
+        <p style="margin:0;color:var(--muted);font-size:15px;">Повезе в наступний раз</p>
+        <button class="btn-gold" style="margin-top:8px;" onclick="closeLoseModal()">Закрити</button>
+      </div>
+    </div>
+
+    <!-- Основний екран -->
     <div id="main-screen" class="hidden">
       <header class="topbar">
         <div class="user-pill">
@@ -317,7 +315,6 @@
           <span id="ui-admin" class="admin-tag hidden">ADMIN</span>
         </div>
         <div class="topbar-right">
-          <button id="sound-btn" class="icon-btn" onclick="toggleSound()">🔊</button>
           <div class="balance-chip">⭐ <span id="ui-bal">0</span></div>
           <button class="logout-btn" onclick="logoutAccount()">Вийти</button>
         </div>
@@ -326,7 +323,7 @@
       <nav class="nav">
         <button id="nav-up" class="nav-btn active" onclick="switchTab('up')">Апгрейд</button>
         <button id="nav-cow" class="nav-btn" onclick="switchTab('cow')">Корівка</button>
-        <button id="nav-inv" class="nav-btn" onclick="switchTab('inv')">Інвентар</button>
+        <button id="nav-profile" class="nav-btn" onclick="switchTab('profile')">Профіль</button>
         <button id="nav-pay" class="nav-btn" onclick="switchTab('pay')">Поповнити</button>
       </nav>
 
@@ -347,13 +344,8 @@
 
         <div class="panel">
           <div class="wheel-showcase">
-            <div class="wheel-glow"></div>
-            <div class="wheel-outer-rim">
-              <div class="wheel-track">
-                <div id="wheel-fill-bottom" class="wheel-fill-bottom"></div>
-              </div>
-            </div>
-            <div id="wheel-ring-mask" class="wheel-ring-mask"></div>
+            <div class="wheel-outer-rim"></div>
+            <div id="wheel-zone-ring" class="wheel-zone-ring"></div>
             <div id="pegs-layer" class="pegs-layer"></div>
             <div class="wheel-hub">
               <div id="hub-pct" class="hub-pct">0%</div>
@@ -362,15 +354,8 @@
             </div>
             <div id="pointer-pivot" class="pointer-pivot">
               <svg class="pointer-svg" viewBox="0 0 28 48" fill="none">
-                <defs>
-                  <linearGradient id="goldArrow" x1="0" y1="0" x2="28" y2="48" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#ffffff" />
-                    <stop offset="50%" stop-color="#fde047" />
-                    <stop offset="100%" stop-color="#b45309" />
-                  </linearGradient>
-                </defs>
-                <circle cx="14" cy="37" r="7.5" fill="#090d16" stroke="#facc15" stroke-width="2.5" />
-                <path d="M14 2L25 27H18V36H10V27H3L14 2Z" fill="url(#goldArrow)" stroke="#090d16" stroke-width="1.6" />
+                <circle cx="14" cy="37" r="7" fill="#090d16" stroke="#facc15" stroke-width="2.5" />
+                <path d="M14 2L25 27H18V36H10V27H3L14 2Z" fill="#fde047" stroke="#090d16" stroke-width="1.5" />
               </svg>
             </div>
           </div>
@@ -387,18 +372,18 @@
             <button class="chip" onclick="setMaxBet('up')">Усі зірки</button>
           </div>
           <div class="grid-4">
+            <button class="btn-ghost" onclick="setBet('up', 5)">5</button>
+            <button class="btn-ghost" onclick="setBet('up', 25)">25</button>
             <button class="btn-ghost" onclick="setBet('up', 50)">50</button>
-            <button class="btn-ghost" onclick="setBet('up', 150)">150</button>
-            <button class="btn-ghost" onclick="setBet('up', 500)">500</button>
-            <button class="btn-ghost" onclick="setBet('up', 1000)">1000</button>
+            <button class="btn-ghost" onclick="setBet('up', 100)">100</button>
           </div>
-          <input id="up-bet" type="number" min="1" value="50" oninput="refreshCatalog()" />
+          <input id="up-bet" type="number" min="1" value="5" oninput="refreshCatalog()" />
           <button id="up-btn" class="btn-gold" onclick="runUpgrade()">Апгрейднути</button>
           <div id="up-status" class="status-line"></div>
         </div>
       </section>
 
-      <!-- КОРІВКА -->
+      <!-- ГОРИЗОНТАЛЬНА КОРІВКА (рух вправо) -->
       <section id="tab-cow" class="hidden">
         <div class="panel">
           <div class="panel-head">
@@ -416,9 +401,11 @@
             <div class="stat-box"><small>Множник</small><strong id="cow-mult">x1</strong></div>
             <div class="stat-box"><small>Потенціал</small><strong id="cow-payout">0 ⭐</strong></div>
           </div>
+
           <div id="cow-road" class="cow-road">
             <div id="cow-entity" class="cow-entity">🐄</div>
           </div>
+
           <div id="cow-setup">
             <div class="panel-head">
               <span><strong>Ставка у Корівці</strong></span>
@@ -428,18 +415,34 @@
             <button class="btn-gold" onclick="startCowRun()">Старт забігу</button>
           </div>
           <div id="cow-controls" class="grid-2 hidden">
-            <button class="btn-cyan" onclick="cowJump()">⬆️ Стрибнути</button>
+            <button class="btn-cyan" onclick="cowJump()">➡️ Стрибнути</button>
             <button class="btn-win" onclick="cowCashout()">💰 Забрати</button>
           </div>
           <div id="cow-status" class="status-line"></div>
         </div>
       </section>
 
-      <!-- ІНВЕНТАР -->
-      <section id="tab-inv" class="panel hidden">
+      <!-- ПРОФІЛЬ (Інвентар + Налаштування знизу) -->
+      <section id="tab-profile" class="panel hidden">
         <h3 style="margin:0 0 10px;text-align:center;">Інвентар</h3>
-        <div id="inv-empty" style="text-align:center;color:var(--muted);font-size:13px;">Поки порожньо.</div>
+        <div id="inv-empty" style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px;">Поки порожньо.</div>
         <div id="inv-grid" class="inv-grid"></div>
+
+        <div class="settings-divider">
+          <h3 style="margin:0 0 10px;text-align:center;">Налаштування</h3>
+          <div class="setting-row">
+            <span style="font-size:14px;font-weight:700;">Мова</span>
+            <select id="lang-select" style="width:150px;margin:0;padding:8px 10px;" onchange="changeLang(this.value)">
+              <option value="uk">Українська</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span style="font-size:14px;font-weight:700;">Звук</span>
+            <button id="sound-toggle-btn" class="btn-ghost" style="width:110px;" onclick="toggleSound()">Увімкнено</button>
+          </div>
+          <button class="btn-ghost" style="width:100%;padding:12px;margin-top:4px;" onclick="void(0)">Техпідтримка</button>
+        </div>
       </section>
 
       <!-- ПОПОВНЕННЯ -->
@@ -500,9 +503,9 @@
     ];
 
     const COW_MODES = {
-      easy: { label: "x2 кожні 4 стрибки", crashProb: 0.10, multAt: (s) => Math.pow(2, Math.floor(s / 4)) },
-      med:  { label: "x2 кожні 2 стрибки", crashProb: 0.24, multAt: (s) => Math.pow(2, Math.floor(s / 2)) },
-      hard: { label: "x2 щострибка", crashProb: 0.45, multAt: (s) => Math.pow(2, s) },
+      easy: { label: "x2 кожні 4 стрибки", crashProb: 0.12, multAt: (s) => Math.pow(2, Math.floor(s / 4)) },
+      med:  { label: "x2 кожні 2 стрибки", crashProb: 0.25, multAt: (s) => Math.pow(2, Math.floor(s / 2)) },
+      hard: { label: "x2 щострибка", crashProb: 0.48, multAt: (s) => Math.pow(2, s) },
       hc:   { label: "x2→x4→x8... до x20", crashProb: 0.78, multAt: (s) => Math.min(20, Math.pow(2, s)) }
     };
 
@@ -515,6 +518,7 @@
     let isAdmin = localStorage.getItem("su_admin") === "1";
     let kkLocked = localStorage.getItem("su_kk_locked") === "1";
     let soundOn = localStorage.getItem("su_sound") !== "0";
+    let lang = localStorage.getItem("su_lang") || "uk";
     let balance = Number(localStorage.getItem("su_bal") || 0);
     let inventory = JSON.parse(localStorage.getItem("su_inv") || "[]");
 
@@ -536,11 +540,12 @@
       localStorage.setItem("su_admin", isAdmin ? "1" : "0");
       localStorage.setItem("su_kk_locked", kkLocked ? "1" : "0");
       localStorage.setItem("su_sound", soundOn ? "1" : "0");
+      localStorage.setItem("su_lang", lang);
       localStorage.setItem("su_bal", String(balance));
       localStorage.setItem("su_inv", JSON.stringify(inventory));
     }
 
-    function beep(freq, dur = 0.06, type = "triangle", vol = 0.06) {
+    function beep(freq, dur = 0.05, type = "triangle", vol = 0.05) {
       if (!soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -551,9 +556,24 @@
         o.start(); o.stop(audioCtx.currentTime + dur);
       } catch (_) {}
     }
+
     function toggleSound() {
-      soundOn = !soundOn; saveLocal(); renderTopbar();
-      if (soundOn) beep(640, 0.05);
+      soundOn = !soundOn;
+      saveLocal();
+      document.getElementById("sound-toggle-btn").textContent = soundOn ? "Увімкнено" : "Вимкнено";
+      if (soundOn) beep(640, 0.04);
+    }
+
+    function changeLang(v) {
+      lang = v;
+      saveLocal();
+    }
+
+    function openLoseModal() {
+      document.getElementById("lose-modal").classList.remove("hidden");
+    }
+    function closeLoseModal() {
+      document.getElementById("lose-modal").classList.add("hidden");
     }
 
     function buildPegs() {
@@ -564,7 +584,7 @@
         const deg = (i / count) * 360;
         const peg = document.createElement("div");
         peg.className = "peg";
-        peg.style.transform = `translate(-50%, -50%) rotate(${deg}deg) translateY(-131px)`;
+        peg.style.transform = `translate(-50%, -50%) rotate(${deg}deg) translateY(-122px)`;
         layer.appendChild(peg);
       }
     }
@@ -573,15 +593,16 @@
       document.getElementById("ui-nick").textContent = "👤 " + nick;
       document.getElementById("ui-admin").classList.toggle("hidden", !isAdmin);
       document.getElementById("ui-bal").textContent = balance.toLocaleString();
-      document.getElementById("sound-btn").textContent = soundOn ? "🔊" : "🔇";
+      document.getElementById("sound-toggle-btn").textContent = soundOn ? "Увімкнено" : "Вимкнено";
+      document.getElementById("lang-select").value = lang;
     }
 
     function switchTab(t) {
-      ["up", "cow", "inv", "pay"].forEach(id => {
+      ["up", "cow", "profile", "pay"].forEach(id => {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== t);
         document.getElementById("nav-" + id).classList.toggle("active", id === t);
       });
-      if (t === "inv") renderInv();
+      if (t === "profile") renderInv();
     }
 
     function setFilter(f) {
@@ -636,7 +657,7 @@
           <div class="item-price">${item.price.toLocaleString()} ⭐ · ${ok ? pct + "%" : "—"}</div>
         `;
         if (ok) {
-          div.onclick = () => { selectedItemId = item.id; beep(520, 0.04); refreshCatalog(); };
+          div.onclick = () => { selectedItemId = item.id; beep(520, 0.03); refreshCatalog(); };
         }
         box.appendChild(div);
       });
@@ -648,8 +669,7 @@
       document.getElementById("hub-pct").textContent = pct > 0 ? pct + "%" : "0%";
       document.getElementById("hub-item").textContent = `${chosen.emoji} ${chosen.name}`;
       document.getElementById("hub-sub").textContent = pct > 0 ? `${chosen.price.toLocaleString()} ⭐` : "Ціль має бути дорожчою";
-      document.getElementById("wheel-fill-bottom").style.height = `${pct}%`;
-      document.getElementById("wheel-ring-mask").style.background =
+      document.getElementById("wheel-zone-ring").style.background =
         `conic-gradient(var(--gold) 0% ${pct}%, #273449 ${pct}% 100%)`;
       document.getElementById("up-btn").disabled = spinning || pct < 1;
     }
@@ -667,52 +687,44 @@
       spinning = true;
       document.getElementById("up-btn").disabled = true;
       balance -= bet; saveLocal(); renderTopbar();
-      st.style.color = "var(--gold-bright)"; st.textContent = "Колесо обертається...";
+      st.style.color = "var(--gold-bright)"; st.textContent = "Крутимо...";
 
-      const durationMs = speedMode === "fast" ? 1500 : 4200;
-      const extraTurns = speedMode === "fast" ? 4 : 8;
-      const finalSectorDeg = Math.random() * 360;
-      const targetAngle = pointerAngle + extraTurns * 360 + ((finalSectorDeg - (pointerAngle % 360) + 360) % 360);
+      // Чесний розрахунок шансу (наприклад, 5% -> приблизно 1 із 20 спроб)
+      const won = (Math.random() * 100) < pct;
+      const winDeg = (pct / 100) * 360;
+      const pad = Math.min(2, winDeg * 0.15);
+      const landedDeg = won
+        ? pad + Math.random() * Math.max(0.5, winDeg - pad * 2)
+        : winDeg + pad + Math.random() * Math.max(0.5, 360 - winDeg - pad * 2);
+
+      const durationMs = speedMode === "fast" ? 1400 : 3800;
+      const extraTurns = speedMode === "fast" ? 4 : 7;
+      const currentMod = ((pointerAngle % 360) + 360) % 360;
+      const targetAngle = pointerAngle + extraTurns * 360 + ((landedDeg - currentMod + 360) % 360);
 
       const pivot = document.getElementById("pointer-pivot");
-      pivot.style.transition = `transform ${durationMs}ms cubic-bezier(0.14, 0.88, 0.22, 1)`;
+      pivot.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 0.88, 0.22, 1)`;
       pivot.style.transform = `rotate(${targetAngle}deg)`;
-
-      const startTime = performance.now();
-      let lastTick = 0;
-      function tickLoop(now) {
-        const progress = Math.min(1, (now - startTime) / durationMs);
-        const interval = 60 + progress * 220;
-        if (now - lastTick >= interval && progress < 0.98) {
-          beep(900 - progress * 280, 0.024, "square", 0.018);
-          lastTick = now;
-        }
-        if (progress < 1 && spinning) requestAnimationFrame(tickLoop);
-      }
-      requestAnimationFrame(tickLoop);
 
       setTimeout(() => {
         pointerAngle = targetAngle;
-        const landedDeg = ((pointerAngle % 360) + 360) % 360;
-        const winZoneDeg = (pct / 100) * 360;
-        const won = landedDeg <= winZoneDeg;
-
         if (won) {
           inventory.unshift({ ...chosen });
-          beep(660, 0.12); setTimeout(() => beep(880, 0.18), 110);
+          beep(660, 0.12); setTimeout(() => beep(880, 0.16), 100);
           st.style.color = "var(--win)";
-          st.textContent = `Жовта зона! Виграно ${chosen.emoji} ${chosen.name}`;
+          st.textContent = `Виграш! ${chosen.emoji} ${chosen.name} у профілі`;
         } else {
-          beep(200, 0.22, "sawtooth", 0.05);
+          beep(190, 0.22, "sawtooth", 0.05);
           st.style.color = "var(--lose)";
-          st.textContent = `Сіра зона. Списано ${bet} ⭐`;
+          st.textContent = `Списано ${bet} ⭐`;
+          openLoseModal();
         }
         saveLocal(); renderInv();
         spinning = false; refreshCatalog();
-      }, durationMs + 70);
+      }, durationMs + 60);
     }
 
-    /* КОРІВКА */
+    /* ГОРИЗОНТАЛЬНА КОРІВКА */
     function setCowMode(m) {
       if (cowActive) return;
       cowMode = m;
@@ -728,21 +740,23 @@
       if (!cowActive || !road) return;
       const car = document.createElement("div");
       car.className = "car-entity";
-      const fromLeft = Math.random() < 0.5;
-      car.textContent = fromLeft ? "🚗" : "🚕";
-      car.style.bottom = (18 + Math.floor(Math.random() * 4) * 44) + "px";
-      car.style.left = fromLeft ? "-48px" : "105%";
+      const fromTop = Math.random() < 0.5;
+      car.textContent = ["🚗", "🚕", "🚙", "🚚"][Math.floor(Math.random() * 4)];
+      const lanes = Math.max(4, Math.floor(road.clientWidth / 56));
+      const laneIdx = 1 + Math.floor(Math.random() * (lanes - 1));
+      car.style.left = (laneIdx * 56 - 42) + "px";
+      car.style.top = fromTop ? "-36px" : (road.clientHeight + 10) + "px";
       road.appendChild(car);
 
-      const start = performance.now();
-      const dur = cowMode === "hc" ? 1100 : cowMode === "hard" ? 1400 : 2100;
-      function move(now) {
-        const p = Math.min(1, (now - start) / dur);
-        car.style.left = (fromLeft ? (-48 + p * (road.clientWidth + 90)) : (road.clientWidth + 20 - p * (road.clientWidth + 90))) + "px";
-        if (p < 1 && cowActive) requestAnimationFrame(move);
-        else car.remove();
-      }
-      requestAnimationFrame(move);
+      const dur = cowMode === "hc" ? 850 + Math.random() * 400 : 1200 + Math.random() * 900;
+      const anim = car.animate(
+        [
+          { top: fromTop ? "-36px" : (road.clientHeight + 10) + "px" },
+          { top: fromTop ? (road.clientHeight + 10) + "px" : "-36px" }
+        ],
+        { duration: dur, easing: "linear" }
+      );
+      anim.onfinish = () => car.remove();
     }
 
     function startCowRun() {
@@ -754,10 +768,10 @@
       cowActive = true; cowBet = bet; cowStep = 0;
       document.getElementById("cow-setup").classList.add("hidden");
       document.getElementById("cow-controls").classList.remove("hidden");
-      document.getElementById("cow-entity").style.bottom = "10px";
+      document.getElementById("cow-entity").style.left = "10px";
       st.style.color = "var(--cyan)"; st.textContent = "Забіг почався!";
       updateCowHud();
-      cowTimer = setInterval(spawnCar, cowMode === "hc" ? 550 : 950);
+      cowTimer = setInterval(spawnCar, cowMode === "hc" ? 420 : 720);
     }
 
     function updateCowHud() {
@@ -771,21 +785,24 @@
       if (!cowActive) return;
       const hit = Math.random() < COW_MODES[cowMode].crashProb;
       const cow = document.getElementById("cow-entity");
+      const road = document.getElementById("cow-road");
       const st = document.getElementById("cow-status");
       if (hit) {
         clearInterval(cowTimer); cowActive = false;
         cow.textContent = "💥";
-        beep(150, 0.28, "sawtooth", 0.08);
-        setTimeout(() => { cow.textContent = "🐄"; cow.style.bottom = "10px"; }, 850);
+        beep(150, 0.25, "sawtooth", 0.07);
+        setTimeout(() => { cow.textContent = "🐄"; cow.style.left = "10px"; }, 750);
         document.getElementById("cow-controls").classList.add("hidden");
         document.getElementById("cow-setup").classList.remove("hidden");
         st.style.color = "var(--lose)";
         st.textContent = `Збила машина на ${cowStep + 1}-му кроці!`;
+        openLoseModal();
         return;
       }
       cowStep += 1;
-      cow.style.bottom = Math.min(155, 10 + (cowStep % 6) * 26) + "px";
-      beep(520 + cowStep * 25, 0.05);
+      const maxX = Math.max(40, road.clientWidth - 46);
+      cow.style.left = Math.min(maxX, 10 + (cowStep % 7) * 52) + "px";
+      beep(520 + cowStep * 25, 0.04);
       updateCowHud();
     }
 
@@ -797,13 +814,13 @@
       balance += win; saveLocal(); renderTopbar();
       document.getElementById("cow-controls").classList.add("hidden");
       document.getElementById("cow-setup").classList.remove("hidden");
-      document.getElementById("cow-entity").style.bottom = "10px";
-      beep(780, 0.14);
+      document.getElementById("cow-entity").style.left = "10px";
+      beep(780, 0.12);
       const st = document.getElementById("cow-status");
       st.style.color = "var(--win)"; st.textContent = `Забрано ${win.toLocaleString()} ⭐ (x${mult})`;
     }
 
-    /* ІНВЕНТАР */
+    /* ПРОФІЛЬ / ІНВЕНТАР */
     function renderInv() {
       const grid = document.getElementById("inv-grid");
       document.getElementById("inv-empty").classList.toggle("hidden", inventory.length > 0);
@@ -818,7 +835,7 @@
     }
     function sellInv(idx, val) { inventory.splice(idx, 1); balance += val; saveLocal(); renderTopbar(); renderInv(); }
 
-    /* ВХІД, ВИХІД, АДМІНКА (KK / 2022 -> 10 000 ⭐ щоразу) */
+    /* ВХІД, ВИХІД, АДМІНКА */
     function handleAuth() {
       const v = document.getElementById("nick-input").value.trim();
       const err = document.getElementById("auth-err");
@@ -836,29 +853,21 @@
         return;
       }
 
-      // Звичайний акаунт -> 0 зірок
-      nick = v;
-      isAdmin = false;
-      balance = 0;
-      inventory = [];
-      saveLocal();
-      enterMain();
+      nick = v; isAdmin = false; balance = 0; inventory = [];
+      saveLocal(); enterMain();
     }
 
     function submitSecret() {
       if (kkLocked) return;
       const code = document.getElementById("secret-input").value;
       if (code === SECRET_CODE) {
-        nick = SECRET_NICK;
-        isAdmin = true;
-        balance = ADMIN_START_BALANCE;
+        nick = SECRET_NICK; isAdmin = true; balance = ADMIN_START_BALANCE;
         saveLocal();
         document.getElementById("secret-modal").classList.add("hidden");
         enterMain();
         return;
       }
-      kkLocked = true;
-      saveLocal();
+      kkLocked = true; saveLocal();
       document.getElementById("secret-input").disabled = true;
       document.getElementById("secret-btn").disabled = true;
       document.getElementById("secret-err").textContent = "Невірний пароль. Спроби заблоковано.";
@@ -866,10 +875,7 @@
 
     function logoutAccount() {
       if (cowTimer) { clearInterval(cowTimer); cowActive = false; }
-      nick = "";
-      isAdmin = false;
-      balance = 0;
-      inventory = [];
+      nick = ""; isAdmin = false; balance = 0; inventory = [];
       saveLocal();
       document.getElementById("main-screen").classList.add("hidden");
       document.getElementById("auth-screen").classList.remove("hidden");
@@ -880,10 +886,7 @@
     function enterMain() {
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("main-screen").classList.remove("hidden");
-      buildPegs();
-      renderTopbar();
-      refreshCatalog();
-      renderInv();
+      buildPegs(); renderTopbar(); refreshCatalog(); renderInv();
     }
 
     async function payStars() {
