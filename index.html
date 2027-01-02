@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -29,7 +29,6 @@
       overflow-x: hidden;
     }
 
-    /* Літаючі NFT на фоні */
     .bg-floaters { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .floater {
       position: absolute; bottom: -44px; opacity: 0.16;
@@ -45,7 +44,6 @@
     .hidden { display: none !important; }
     .app-shell { position: relative; z-index: 2; max-width: 460px; margin: 0 auto; padding-bottom: 36px; }
 
-    /* Topbar */
     .topbar {
       position: sticky; top: 8px; z-index: 30;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -74,7 +72,6 @@
       background: rgba(239, 68, 68, 0.14); color: #fca5a5; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* Nav */
     .nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .nav-btn {
       padding: 10px 4px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.08);
@@ -90,7 +87,6 @@
     .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
     .panel-head strong { color: var(--text); }
 
-    /* Кільце апгрейду */
     .ring-stage {
       position: relative; width: 256px; height: 256px; margin: 6px auto 10px;
       display: flex; align-items: center; justify-content: center;
@@ -184,7 +180,6 @@
     .upgrade-cta small { display: block; font-size: 11px; font-weight: 700; opacity: 0.85; }
     .upgrade-cta:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Wallet */
     .wallet-stage { perspective: 900px; margin-bottom: 12px; }
     .blue-wallet-card {
       position: relative; border-radius: 22px; padding: 18px;
@@ -215,7 +210,6 @@
     .wallet-btn.primary { background: #fff; color: #0c4a6e; border-color: #fff; }
     .withdraw-box { padding: 13px; border-radius: 16px; background: #080d1a; border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 12px; }
 
-    /* Cow */
     .cow-road-scroll { position: relative; height: 196px; border-radius: 18px; overflow-x: auto; overflow-y: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0a101d; margin-bottom: 10px; scroll-behavior: smooth; }
     .cow-track { position: relative; height: 100%; display: flex; width: max-content; }
     .cow-lane { position: relative; width: 64px; height: 100%; flex-shrink: 0; border-right: 1px dashed rgba(255,255,255,0.14); background: linear-gradient(180deg, #131c30 0%, #1b2740 50%, #131c30 100%); }
@@ -254,7 +248,6 @@
     .status-line { text-align: center; font-weight: 800; min-height: 22px; margin-top: 8px; font-size: 13px; }
     .err-line { text-align: center; color: var(--lose); min-height: 20px; font-size: 13px; margin-bottom: 6px; }
 
-    /* Sheets & Modals */
     .sheet-bg { position: fixed; inset: 0; z-index: 70; background: rgba(2, 6, 23, 0.78); display: flex; align-items: flex-end; justify-content: center; }
     .sheet-panel {
       width: 100%; max-width: 460px; height: 78vh;
@@ -280,32 +273,32 @@
   <div class="app-shell">
     <!-- Auth -->
     <div id="auth-screen" class="panel" style="margin-top:42px;">
-      <h2 style="margin:0 0 6px;text-align:center;">GenUp · Апгрейдер</h2>
-      <p style="margin:0 0 14px;text-align:center;color:var(--muted);font-size:13px;">Введіть нікнейм для входу</p>
-      <input id="nick-input" type="text" maxlength="20" placeholder="Ваш нікнейм" />
+      <h2 id="auth-title" style="margin:0 0 6px;text-align:center;">GenUp · Апгрейдер</h2>
+      <p id="auth-sub" style="margin:0 0 14px;text-align:center;color:var(--muted);font-size:13px;">Введите никнейм для входа</p>
+      <input id="nick-input" type="text" maxlength="20" placeholder="Ваш никнейм" />
       <div id="auth-err" class="err-line"></div>
-      <button class="btn-gold" onclick="handleAuth()">Увійти</button>
+      <button id="auth-btn" class="btn-gold" onclick="handleAuth()">Войти</button>
     </div>
 
-    <!-- Welcome bonus modal for new users -->
+    <!-- Welcome bonus modal -->
     <div id="welcome-modal" class="modal-bg hidden" onclick="if(event.target===this)closeWelcomeModal()">
       <div class="modal-box" style="border-color: rgba(250,204,21,0.6);">
         <div style="font-size:52px;">⭐</div>
-        <h3 style="margin:6px 0 6px;color:var(--gold-bright);">Вітаємо!</h3>
-        <p style="margin:0 0 14px;color:var(--text);font-size:14px;line-height:1.45;">
-          Так як ви новий користувач, тримайте 15 зірок, можете протестувати нашу апку.
+        <h3 id="welcome-title" style="margin:6px 0 6px;color:var(--gold-bright);">Добро пожаловать!</h3>
+        <p id="welcome-text" style="margin:0 0 14px;color:var(--text);font-size:14px;line-height:1.45;">
+          Так как вы новый пользователь, держите 15 звёзд — можете протестировать приложение.
         </p>
-        <button class="btn-gold" onclick="closeWelcomeModal()">Супер, спробувати!</button>
+        <button id="welcome-btn" class="btn-gold" onclick="closeWelcomeModal()">Супер, попробовать!</button>
       </div>
     </div>
 
     <!-- Secret modal -->
     <div id="secret-modal" class="modal-bg hidden">
       <div class="modal-box">
-        <h3 style="margin:0 0 10px;">Підтвердження</h3>
-        <input id="secret-input" type="password" placeholder="Введіть пароль" autocomplete="off" />
+        <h3 id="secret-title" style="margin:0 0 10px;">Подтверждение</h3>
+        <input id="secret-input" type="password" placeholder="Введите пароль" autocomplete="off" />
         <div id="secret-err" class="err-line"></div>
-        <button id="secret-btn" class="btn-gold" onclick="submitSecret()">Підтвердити</button>
+        <button id="secret-btn" class="btn-gold" onclick="submitSecret()">Подтвердить</button>
       </div>
     </div>
 
@@ -313,11 +306,11 @@
     <div id="withdraw-confirm-modal" class="modal-bg hidden">
       <div class="modal-box" style="border-color: rgba(239,68,68,0.5);">
         <div style="font-size:44px;">⚠️</div>
-        <h3 style="margin:0;">Ви точно хочете вивести?</h3>
-        <p id="withdraw-confirm-text" style="margin:8px 0 14px;color:var(--muted);font-size:14px;">Це невідворотна дія.</p>
+        <h3 id="wd-confirm-title" style="margin:0;">Вы точно хотите вывести?</h3>
+        <p id="withdraw-confirm-text" style="margin:8px 0 14px;color:var(--muted);font-size:14px;">Это необратимое действие.</p>
         <div class="grid-2">
-          <button class="btn-ghost" onclick="closeWithdrawConfirm()">Скасувати</button>
-          <button class="btn-gold" onclick="confirmWithdraw()">Вивести</button>
+          <button id="wd-cancel-btn" class="btn-ghost" onclick="closeWithdrawConfirm()">Отмена</button>
+          <button id="wd-ok-btn" class="btn-gold" onclick="confirmWithdraw()">Вывести</button>
         </div>
       </div>
     </div>
@@ -326,11 +319,11 @@
     <div id="request-submitted-modal" class="modal-bg hidden">
       <div class="modal-box" style="border-color: rgba(56,189,248,0.55);">
         <div style="font-size:46px;">✅</div>
-        <h3 style="margin:0;color:#7dd3fc;">Ваша заявка подана</h3>
-        <p id="request-submitted-desc" style="margin:8px 0 14px;color:var(--muted);font-size:14px;">Очікуйте, найближчим часом ми її обробимо.</p>
+        <h3 id="req-sub-title" style="margin:0;color:#7dd3fc;">Ваша заявка подана</h3>
+        <p id="request-submitted-desc" style="margin:8px 0 14px;color:var(--muted);font-size:14px;">Ожидайте, в ближайшее время мы её обработаем.</p>
         <div class="grid-2">
-          <button class="btn-ghost" onclick="closeRequestSubmittedModal()">Готово</button>
-          <button class="btn-cyan" onclick="openMyRequestsFromModal()">Мої заявки</button>
+          <button id="req-done-btn" class="btn-ghost" onclick="closeRequestSubmittedModal()">Готово</button>
+          <button id="req-my-btn" class="btn-cyan" onclick="openMyRequestsFromModal()">Мои заявки</button>
         </div>
       </div>
     </div>
@@ -339,16 +332,16 @@
     <div id="my-requests-modal" class="modal-bg hidden" onclick="if(event.target===this)closeMyRequestsModal()">
       <div class="modal-box" style="max-width:410px;text-align:left;border-color:rgba(250,204,21,0.4);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;">📋 Мої заявки</h3>
-          <button class="btn-ghost" onclick="closeMyRequestsModal()">Закрити</button>
+          <h3 id="my-req-title" style="margin:0;">📋 Мои заявки</h3>
+          <button id="my-req-close" class="btn-ghost" onclick="closeMyRequestsModal()">Закрыть</button>
         </div>
         <div class="grid-2" style="margin-bottom:8px;">
-          <button id="req-filter-all" class="btn-ghost active" onclick="setReqFilter('all')">Усі</button>
-          <button id="req-filter-stars" class="btn-ghost" onclick="setReqFilter('stars')">⭐ Зірки</button>
+          <button id="req-filter-all" class="btn-ghost active" onclick="setReqFilter('all')">Все</button>
+          <button id="req-filter-stars" class="btn-ghost" onclick="setReqFilter('stars')">⭐ Звёзды</button>
         </div>
         <div class="grid-2" style="margin-bottom:10px;">
-          <button id="req-filter-gift" class="btn-ghost" onclick="setReqFilter('gift')">🎁 Подарунки / NFT</button>
-          <button class="btn-danger" onclick="clearRequests()">Очистити</button>
+          <button id="req-filter-gift" class="btn-ghost" onclick="setReqFilter('gift')">🎁 Подарки / NFT</button>
+          <button id="req-clear-btn" class="btn-danger" onclick="clearRequests()">Очистить</button>
         </div>
         <div id="my-requests-list" style="max-height:320px;overflow-y:auto;"></div>
       </div>
@@ -358,9 +351,9 @@
     <div id="lose-modal" class="modal-bg hidden" onclick="if(event.target===this)closeLoseModal()">
       <div class="modal-box lose-box">
         <div style="font-size:50px;">😔</div>
-        <h3 style="margin:0;color:#fca5a5;font-size:20px;">На жаль, ви не виграли</h3>
-        <p style="margin:0;color:var(--muted);font-size:15px;">Повезе наступного разу</p>
-        <button class="btn-gold" style="margin-top:8px;" onclick="closeLoseModal()">Закрити</button>
+        <h3 id="lose-title" style="margin:0;color:#fca5a5;font-size:20px;">К сожалению, вы не выиграли</h3>
+        <p id="lose-sub" style="margin:0;color:var(--muted);font-size:15px;">Повезёт в следующий раз</p>
+        <button id="lose-close" class="btn-gold" style="margin-top:8px;" onclick="closeLoseModal()">Закрыть</button>
       </div>
     </div>
 
@@ -368,12 +361,12 @@
     <div id="nft-win-modal" class="modal-bg hidden">
       <div class="modal-box" style="border-color: rgba(250,204,21,0.55);">
         <div id="nft-win-emoji" style="font-size:54px;">🎁</div>
-        <h3 style="margin:6px 0 4px;color:var(--gold-bright);">Ви виграли NFT!</h3>
-        <p id="nft-win-text" style="margin:0 0 14px;color:var(--muted);font-size:13px;">Вітаємо. Він у вас знаходиться в інвентарі.</p>
+        <h3 id="nft-win-title" style="margin:6px 0 4px;color:var(--gold-bright);">Вы выиграли NFT!</h3>
+        <p id="nft-win-text" style="margin:0 0 14px;color:var(--muted);font-size:13px;">Поздравляем. Он находится в вашем инвентаре.</p>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="btn-gold" onclick="winModalUpgrade()">⚡ Апгрейднути</button>
-          <button class="btn-cyan" onclick="winModalKeep()">🎒 Залишити в інвентарі</button>
-          <button id="nft-win-sell-btn" class="btn-win" onclick="winModalSell()">⭐ Продати</button>
+          <button id="nft-win-up-btn" class="btn-gold" onclick="winModalUpgrade()">⚡ Апгрейднуть</button>
+          <button id="nft-win-keep-btn" class="btn-cyan" onclick="winModalKeep()">🎒 Оставить в инвентаре</button>
+          <button id="nft-win-sell-btn" class="btn-win" onclick="winModalSell()">⭐ Продать</button>
         </div>
       </div>
     </div>
@@ -382,11 +375,11 @@
     <div id="win-modal" class="modal-bg hidden" onclick="if(event.target===this)closeWinModal()">
       <div class="modal-box" style="border-color: rgba(34,197,94,0.5);">
         <div style="font-size:48px;">🏆</div>
-        <h3 style="margin:0;color:#86efac;font-size:20px;">Вітаю, ви перемогли!</h3>
+        <h3 id="win-title" style="margin:0;color:#86efac;font-size:20px;">Поздравляем, вы победили!</h3>
         <p id="win-summary" style="margin:6px 0 12px;color:var(--muted);font-size:14px;"></p>
         <div class="grid-2">
-          <button class="btn-cyan" onclick="toggleShieldInfo()">🛡️ Щиток</button>
-          <button class="btn-win" onclick="closeWinModal()">Ок</button>
+          <button id="win-shield-btn" class="btn-cyan" onclick="toggleShieldInfo()">🛡️ Щиток</button>
+          <button id="win-ok-btn" class="btn-win" onclick="closeWinModal()">Ок</button>
         </div>
         <div id="shield-box" class="hidden" style="margin-top:12px;padding:10px;border-radius:12px;background:#080d1a;font-size:12px;color:var(--gold-bright);text-align:left;"></div>
       </div>
@@ -401,23 +394,23 @@
         </div>
         <div class="topbar-right">
           <div class="balance-chip">⭐ <span id="ui-bal">0</span></div>
-          <button class="topup-pill" onclick="switchTab('pay')">Поповнити</button>
-          <button class="logout-btn" onclick="logoutAccount()">Вийти</button>
+          <button id="top-topup-btn" class="topup-pill" onclick="switchTab('pay')">Пополнить</button>
+          <button id="top-logout-btn" class="logout-btn" onclick="logoutAccount()">Выйти</button>
         </div>
       </header>
 
       <nav class="nav">
         <button id="nav-up" class="nav-btn active" onclick="switchTab('up')">Апгрейд</button>
-        <button id="nav-cow" class="nav-btn" onclick="switchTab('cow')">Корівка</button>
-        <button id="nav-profile" class="nav-btn" onclick="switchTab('profile')">Профіль</button>
-        <button id="nav-pay" class="nav-btn" onclick="switchTab('pay')">Поповнити</button>
+        <button id="nav-cow" class="nav-btn" onclick="switchTab('cow')">Коровка</button>
+        <button id="nav-profile" class="nav-btn" onclick="switchTab('profile')">Профиль</button>
+        <button id="nav-pay" class="nav-btn" onclick="switchTab('pay')">Пополнить</button>
       </nav>
 
       <!-- UPGRADE -->
       <section id="tab-up" class="panel">
         <div class="panel-head">
-          <span><strong>Апгрейд</strong></span>
-          <span id="up-spin-counter" style="color:var(--gold);font-weight:800;">Спін: 0</span>
+          <span><strong id="up-head-title">Апгрейд</strong></span>
+          <span id="up-spin-counter" style="color:var(--gold);font-weight:800;">Спин: 0</span>
         </div>
 
         <div class="ring-stage">
@@ -426,7 +419,7 @@
           <div class="ring-inner">
             <button id="ring-plus-btn" class="ring-plus-btn" onclick="openTargetSheet()">+</button>
             <div id="ring-target-emoji" class="ring-target-emoji hidden"></div>
-            <div id="ring-target-label" class="ring-target-label">Оберіть ціль</div>
+            <div id="ring-target-label" class="ring-target-label">Выберите цель</div>
             <div id="ring-target-price" class="ring-target-price"></div>
           </div>
           <div id="ring-pointer-pivot" class="ring-pointer-pivot">
@@ -434,19 +427,19 @@
           </div>
         </div>
 
-        <div class="chance-line">Шанс покращення <span id="wheel-pct">0%</span></div>
+        <div class="chance-line"><span id="chance-label">Шанс улучшения</span> <span id="wheel-pct">0%</span></div>
 
         <div class="pair-row">
           <button class="slot-card" onclick="openBetSheet()">
-            <small>Ваш подарунок</small>
-            <strong id="card-bet">+ Вибрати</strong>
-            <span id="card-bet-sub">подарунок або ⭐</span>
+            <small id="card-bet-label">Ваш подарок</small>
+            <strong id="card-bet">+ Выбрать</strong>
+            <span id="card-bet-sub">подарок или ⭐</span>
           </button>
           <div class="arrow-mid">→</div>
           <button class="slot-card" onclick="openTargetSheet()">
-            <small>Хочу отримати</small>
-            <strong id="card-target">+ Вибрати</strong>
-            <span id="card-target-sub">з усіх NFT</span>
+            <small id="card-target-label">Хочу получить</small>
+            <strong id="card-target">+ Выбрать</strong>
+            <span id="card-target-sub">из всех NFT</span>
           </button>
         </div>
 
@@ -454,18 +447,18 @@
           <button id="mult-btn-2" class="mult-pill" onclick="applyMultiplier(2)">×2</button>
           <button id="mult-btn-4" class="mult-pill" onclick="applyMultiplier(4)">×4</button>
           <button id="mult-btn-8" class="mult-pill" onclick="applyMultiplier(8)">×8</button>
-          <button class="mult-pill" onclick="openTargetSheet()">Усі →</button>
+          <button id="mult-all-btn" class="mult-pill" onclick="openTargetSheet()">Все →</button>
         </div>
 
         <div class="mode-bar">
-          <button id="gold-mode-btn" class="gold-mode-pill" onclick="toggleGoldMode()">✦ Множник ★</button>
-          <button id="bolt-btn" class="bolt-pill active" title="Швидко / Повільно" onclick="toggleFastMode()">⚡</button>
-          <button class="btn-ghost" onclick="openMyRequestsModal()">📋 Заявки</button>
+          <button id="gold-mode-btn" class="gold-mode-pill" onclick="toggleGoldMode()">✦ Множитель ★</button>
+          <button id="bolt-btn" class="bolt-pill active" title="Быстро / Медленно" onclick="toggleFastMode()">⚡</button>
+          <button id="up-reqs-btn" class="btn-ghost" onclick="openMyRequestsModal()">📋 Заявки</button>
         </div>
 
         <button id="upgrade-big-btn" class="upgrade-cta" onclick="runUpgrade()">
-          Покращити
-          <small id="upgrade-cta-sub">оберіть подарунок або зірки</small>
+          <span id="upgrade-btn-text">Улучшить</span>
+          <small id="upgrade-cta-sub">выберите подарок или звёзды</small>
         </button>
         <div id="up-status" class="status-line"></div>
       </section>
@@ -473,19 +466,19 @@
       <!-- COW -->
       <section id="tab-cow" class="panel hidden">
         <div class="panel-head">
-          <span><strong>20 рядків · Режим</strong></span>
-          <span id="cow-mode-hint" style="color:var(--cyan);font-weight:700;">x2 кожні 4 стрибки</span>
+          <span><strong id="cow-head-title">20 рядов · Режим</strong></span>
+          <span id="cow-mode-hint" style="color:var(--cyan);font-weight:700;">x2 каждые 4 прыжка</span>
         </div>
         <div class="grid-4">
-          <button id="mode-easy" class="btn-ghost active" onclick="setCowMode('easy')">Легкий</button>
-          <button id="mode-med" class="btn-ghost" onclick="setCowMode('med')">Середній</button>
-          <button id="mode-hard" class="btn-ghost" onclick="setCowMode('hard')">Важкий</button>
+          <button id="mode-easy" class="btn-ghost active" onclick="setCowMode('easy')">Лёгкий</button>
+          <button id="mode-med" class="btn-ghost" onclick="setCowMode('med')">Средний</button>
+          <button id="mode-hard" class="btn-ghost" onclick="setCowMode('hard')">Сложный</button>
           <button id="mode-hc" class="btn-ghost" onclick="setCowMode('hc')">Хардкор</button>
         </div>
         <div class="cow-stats">
-          <div class="stat-box"><small>Рядок</small><strong id="cow-step">0 / 20</strong></div>
-          <div class="stat-box"><small>Множник</small><strong id="cow-mult">x1</strong></div>
-          <div class="stat-box"><small>Потенціал</small><strong id="cow-payout">0 ⭐</strong></div>
+          <div class="stat-box"><small id="cow-step-lbl">Ряд</small><strong id="cow-step">0 / 20</strong></div>
+          <div class="stat-box"><small id="cow-mult-lbl">Множитель</small><strong id="cow-mult">x1</strong></div>
+          <div class="stat-box"><small id="cow-pay-lbl">Потенциал</small><strong id="cow-payout">0 ⭐</strong></div>
         </div>
         <div id="cow-scroll" class="cow-road-scroll">
           <div id="cow-track" class="cow-track">
@@ -494,15 +487,15 @@
         </div>
         <div id="cow-setup">
           <div class="panel-head">
-            <span><strong>Ставка у Корівці</strong></span>
-            <button class="btn-ghost" style="padding:4px 9px;" onclick="setCowMaxBet()">Усі зірки</button>
+            <span><strong id="cow-bet-lbl">Ставка в Коровке</strong></span>
+            <button id="cow-max-btn" class="btn-ghost" style="padding:4px 9px;" onclick="setCowMaxBet()">Все звёзды</button>
           </div>
           <input id="cow-bet" type="number" min="1" value="50" />
-          <button class="btn-gold" onclick="startCowRun()">Старт забігу</button>
+          <button id="cow-start-btn" class="btn-gold" onclick="startCowRun()">Старт забега</button>
         </div>
         <div id="cow-controls" class="grid-2 hidden">
-          <button id="cow-jump-btn" class="btn-cyan" onclick="cowJump()">➡️ Стрибнути</button>
-          <button class="btn-win" onclick="cowCashout()">💰 Забрати</button>
+          <button id="cow-jump-btn" class="btn-cyan" onclick="cowJump()">➡️ Прыгнуть</button>
+          <button id="cow-cash-btn" class="btn-win" onclick="cowCashout()">💰 Забрать</button>
         </div>
         <div id="cow-status" class="status-line"></div>
       </section>
@@ -515,30 +508,30 @@
               <div class="wallet-user">
                 <div id="wallet-avatar" class="tg-avatar">?</div>
                 <div>
-                  <div class="wallet-label">Telegram Гаманець</div>
+                  <div id="wallet-label" class="wallet-label">Telegram Кошелёк</div>
                   <div id="wallet-nick" class="wallet-name">—</div>
                 </div>
               </div>
               <div class="wallet-badge">STARS</div>
             </div>
             <div class="wallet-balance-row">
-              <small>Баланс гаманця</small>
+              <small id="wallet-bal-lbl">Баланс кошелька</small>
               <strong>⭐ <span id="wallet-bal">0</span></strong>
             </div>
             <div class="wallet-actions">
-              <button class="wallet-btn primary" onclick="switchTab('pay')">Поповнити</button>
-              <button class="wallet-btn" onclick="toggleWithdrawBox()">Вивести</button>
+              <button id="wallet-topup-btn" class="wallet-btn primary" onclick="switchTab('pay')">Пополнить</button>
+              <button id="wallet-wd-btn" class="wallet-btn" onclick="toggleWithdrawBox()">Вывести</button>
             </div>
           </div>
         </div>
 
-        <button class="btn-ghost" style="width:100%;padding:11px;margin-bottom:10px;" onclick="openMyRequestsModal()">
-          📋 Мої заявки (<span id="req-count">0</span>)
+        <button id="prof-reqs-btn" class="btn-ghost" style="width:100%;padding:11px;margin-bottom:10px;" onclick="openMyRequestsModal()">
+          📋 <span id="prof-reqs-txt">Мои заявки</span> (<span id="req-count">0</span>)
         </button>
 
         <div id="withdraw-box" class="withdraw-box hidden">
           <div class="panel-head" style="margin-bottom:8px;">
-            <span><strong>Вивід зірок ⭐</strong></span>
+            <span><strong id="wd-box-title">Вывод звёзд ⭐</strong></span>
             <span id="withdraw-preview" style="color:var(--cyan);font-weight:800;">0 ⭐</span>
           </div>
           <div class="grid-4">
@@ -549,35 +542,36 @@
           </div>
         </div>
 
-        <h3 style="margin:6px 0 10px;text-align:center;">Інвентар</h3>
-        <div id="inv-empty" style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px;">У вас ще немає NFT або подарунків.</div>
+        <h3 id="inv-title" style="margin:6px 0 10px;text-align:center;">Инвентарь</h3>
+        <div id="inv-empty" style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:12px;">У вас пока нет NFT или подарков.</div>
         <div id="inv-grid" class="inv-grid"></div>
 
         <div id="admin-panel" class="settings-divider hidden">
-          <h3 style="margin:0 0 6px;text-align:center;color:var(--gold-bright);">Адмін-панель · Користувачі</h3>
+          <h3 id="admin-title" style="margin:0 0 6px;text-align:center;color:var(--gold-bright);">Админ-панель · Пользователи</h3>
           <div id="admin-users-list"></div>
         </div>
 
         <div class="settings-divider">
-          <h3 style="margin:0 0 10px;text-align:center;">Налаштування</h3>
+          <h3 id="settings-title" style="margin:0 0 10px;text-align:center;">Настройки</h3>
           <div class="setting-row">
-            <span style="font-size:14px;font-weight:700;">Мова</span>
+            <span id="lang-lbl" style="font-size:14px;font-weight:700;">Язык</span>
             <select id="lang-select" style="width:150px;margin:0;padding:8px 10px;" onchange="changeLang(this.value)">
+              <option value="ru">Русский</option>
               <option value="uk">Українська</option>
               <option value="en">English</option>
             </select>
           </div>
           <div class="setting-row">
-            <span style="font-size:14px;font-weight:700;">Звук кліків і подій</span>
-            <button id="sound-toggle-btn" class="btn-ghost" style="width:110px;" onclick="toggleSound()">Увімкнено</button>
+            <span id="sound-lbl" style="font-size:14px;font-weight:700;">Звук кликов и событий</span>
+            <button id="sound-toggle-btn" class="btn-ghost" style="width:110px;" onclick="toggleSound()">Включён</button>
           </div>
-          <button class="btn-ghost" style="width:100%;padding:12px;margin-top:4px;" onclick="openMyRequestsModal()">Мої заявки на вивід</button>
+          <button id="settings-reqs-btn" class="btn-ghost" style="width:100%;padding:12px;margin-top:4px;" onclick="openMyRequestsModal()">Мои заявки на вывод</button>
         </div>
       </section>
 
       <!-- PAY -->
       <section id="tab-pay" class="panel hidden">
-        <h3 style="margin:0 0 10px;text-align:center;">Поповнення зірками ⭐</h3>
+        <h3 id="pay-title" style="margin:0 0 10px;text-align:center;">Пополнение звёздами ⭐</h3>
         <div class="grid-4">
           <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=50">50</button>
           <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=150">150</button>
@@ -585,7 +579,7 @@
           <button class="btn-ghost" onclick="document.getElementById('pay-amt').value=1000">1000</button>
         </div>
         <input id="pay-amt" type="number" min="1" value="50" />
-        <button class="btn-gold" onclick="payStars()">Оплатити Stars</button>
+        <button id="pay-btn" class="btn-gold" onclick="payStars()">Оплатить Stars</button>
         <div id="pay-status" class="status-line"></div>
       </section>
     </div>
@@ -596,11 +590,11 @@
     <div class="sheet-panel">
       <div class="sheet-header">
         <div>
-          <strong style="font-size:16px;">Ваш подарунок або зірки</strong>
-          <div style="font-size:12px;color:var(--muted);">Можна поставити NFT з інвентарю або ⭐</div>
+          <strong id="bet-sheet-title" style="font-size:16px;">Ваш подарок или звёзды</strong>
+          <div id="bet-sheet-sub" style="font-size:12px;color:var(--muted);">Можно поставить NFT из инвентаря или ⭐</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:11px;color:var(--muted);">Ставка</div>
+          <div id="bet-sheet-lbl" style="font-size:11px;color:var(--muted);">Ставка</div>
           <strong id="sheet-bet-top" style="color:var(--gold-bright);font-size:16px;">0 ⭐</strong>
         </div>
       </div>
@@ -609,12 +603,12 @@
           <button class="btn-ghost" onclick="setBetVal(15)">15 ⭐</button>
           <button class="btn-ghost" onclick="setBetVal(100)">100 ⭐</button>
           <button class="btn-ghost" onclick="setBetVal(500)">500 ⭐</button>
-          <button class="btn-ghost" onclick="setBetVal(balance)">Усі ⭐</button>
+          <button id="bet-all-btn" class="btn-ghost" onclick="setBetVal(balance)">Все ⭐</button>
         </div>
-        <input id="sheet-bet-input" type="number" min="0" placeholder="Введіть суму зірок" oninput="setBetVal(Number(this.value) || 0)" />
-        <div style="font-size:12px;color:var(--muted);margin:8px 0;">Ваші NFT / подарунки в інвентарі:</div>
+        <input id="sheet-bet-input" type="number" min="0" placeholder="Введите сумму звёзд" oninput="setBetVal(Number(this.value) || 0)" />
+        <div id="bet-inv-lbl" style="font-size:12px;color:var(--muted);margin:8px 0;">Ваши NFT / подарки в инвентаре:</div>
         <div id="sheet-gifts-area"></div>
-        <button class="btn-gold" style="margin-top:14px;" onclick="closeSheets()">Підтвердити</button>
+        <button id="bet-confirm-btn" class="btn-gold" style="margin-top:14px;" onclick="closeSheets()">Подтвердить</button>
       </div>
     </div>
   </div>
@@ -624,10 +618,10 @@
     <div class="sheet-panel">
       <div class="sheet-header">
         <div>
-          <strong style="font-size:16px;">Хочу отримати</strong>
-          <div style="font-size:12px;color:var(--muted);">Ціна кожного NFT відрізняється мінімум на 25 ⭐</div>
+          <strong id="target-sheet-title" style="font-size:16px;">Хочу получить</strong>
+          <div id="target-sheet-sub" style="font-size:12px;color:var(--muted);">Цена каждого NFT отличается минимум на 25 ⭐</div>
         </div>
-        <button class="btn-ghost" onclick="closeSheets()">Закрити</button>
+        <button id="target-close-btn" class="btn-ghost" onclick="closeSheets()">Закрыть</button>
       </div>
       <div class="sheet-body">
         <div id="target-grid" class="target-grid"></div>
@@ -648,26 +642,124 @@
     const TOTAL_LANES = 20;
     const LANE_W = 64;
 
-    const ITEMS = [
-      { id: "nft_2024_green", name: "2024 Green #171,185", emoji: "🐍", price: 499, type: "NFT" },
-      { id: "nft_diary", name: "Desk Diary #61,450", emoji: "📓", price: 550, type: "NFT" },
-      { id: "nft_2025_amber", name: "2025 Amber #188,906", emoji: "🟧", price: 575, type: "NFT" },
-      { id: "nft_magic_book", name: "Magic Book #71,771", emoji: "📖", price: 600, type: "NFT" },
-      { id: "nft_backpack", name: "Backpack #165,796", emoji: "🎒", price: 625, type: "NFT" },
-      { id: "nft_carousel", name: "Carousel #281,672", emoji: "🎠", price: 650, type: "NFT" },
-      { id: "nft_frost", name: "2025 Frost #109,826", emoji: "❄️", price: 675, type: "NFT" },
-      { id: "nft_neon", name: "2025 Neon #15,709", emoji: "🌈", price: 700, type: "NFT" },
-      { id: "nft_gift_box", name: "Gift Box #172,191", emoji: "🎁", price: 725, type: "NFT" },
-      { id: "nft_durov_cap", name: "Durov's Cap", emoji: "🧢", price: 1250, type: "NFT" },
-      { id: "nft_pepe", name: "Plush Pepe", emoji: "🐸", price: 2500, type: "NFT" },
-      { id: "nft_shard", name: "Astral Shard", emoji: "💠", price: 5000, type: "NFT" }
-    ];
-
-    const COW_MODES = {
-      easy: { label: "x2 кожні 4 стрибки", spawnRate: 0.25, multAt: (s) => Math.pow(2, Math.floor(s / 4)) },
-      med:  { label: "x2 кожні 2 стрибки", spawnRate: 0.42, multAt: (s) => Math.pow(2, Math.floor(s / 2)) },
-      hard: { label: "x2 щострибка", spawnRate: 0.62, multAt: (s) => Math.pow(2, s) },
-      hc:   { label: "x2→x4→x8... до x20", spawnRate: 0.82, multAt: (s) => Math.min(20, Math.pow(2, s)) }
+    const I18N = {
+      ru: {
+        authTitle: "GenUp · Апгрейдер", authSub: "Введите никнейм для входа", nickPh: "Ваш никнейм", authBtn: "Войти",
+        minNick: "Минимум 2 символа", banned: "Аккаунт заблокирован", wrongPass: "Неверный пароль. Попытки заблокированы.",
+        welcomeTitle: "Добро пожаловать!", welcomeText: "Так как вы новый пользователь, держите 15 звёзд — можете протестировать приложение.", welcomeBtn: "Супер, попробовать!",
+        secretTitle: "Подтверждение", secretPh: "Введите пароль", secretBtn: "Подтвердить",
+        wdConfirmTitle: "Вы точно хотите вывести?", wdConfirmBase: "Это необратимое действие.", cancel: "Отмена", wdBtn: "Вывести",
+        reqSubTitle: "Ваша заявка подана", reqSubDesc: "Ожидайте, в ближайшее время мы её обработаем.", done: "Готово", myReqs: "Мои заявки",
+        myReqTitle: "📋 Мои заявки", close: "Закрыть", reqAll: "Все", reqStars: "⭐ Звёзды", reqGift: "🎁 Подарки / NFT", clear: "Очистить",
+        noReqs: "Заявок пока нет.", inProgress: "В обработке", wdStars: "Вывод звёзд", wdNft: "Вывод NFT",
+        loseTitle: "К сожалению, вы не выиграли", loseSub: "Повезёт в следующий раз",
+        nftWinTitle: "Вы выиграли NFT!", nftWinText: (n) => `Вы выиграли ${n}. Поздравляем. Он находится в вашем инвентаре.`,
+        nftUpgrade: "⚡ Апгрейднуть", nftKeep: "🎒 Оставить в инвентаре", nftSell: (p) => `⭐ Продать за ${p} ⭐`,
+        winTitle: "Поздравляем, вы победили!", shieldBtn: "🛡️ Щиток", ok: "Ок",
+        topup: "Пополнить", logout: "Выйти", navUp: "Апгрейд", navCow: "Коровка", navProfile: "Профиль",
+        spin: (n) => `Спин: ${n}`, chooseTarget: "Выберите цель", chance: "Шанс улучшения",
+        yourGift: "Ваш подарок", choose: "+ Выбрать", giftOrStars: "подарок или ⭐", wantGet: "Хочу получить", allNfts: "из всех NFT",
+        allArrow: "Все →", multBtn: "✦ Множитель ★", reqsShort: "📋 Заявки", upgrade: "Улучшить",
+        upSubEmpty: "выберите подарок или звёзды", upSub: (b, n, p) => `${b} ⭐ → ${n} (${p}%)`,
+        fromBal: "С баланса", winMsg: (e, n, p) => `Выигрыш! ${e} ${n} (${p} ⭐)`, loseMsg: (b) => `Списано ${b} ⭐`,
+        cowHead: "20 рядов · Режим", cowModes: { easy: "Лёгкий", med: "Средний", hard: "Сложный", hc: "Хардкор" },
+        cowHints: { easy: "x2 каждые 4 прыжка", med: "x2 каждые 2 прыжка", hard: "x2 каждый прыжок", hc: "x2→x4→x8... до x20" },
+        row: "Ряд", mult: "Множитель", pot: "Потенциал", cowBet: "Ставка в Коровке", allStars: "Все звёзды",
+        cowStart: "Старт забега", jump: "➡️ Прыгнуть", cashout: "💰 Забрать", noStars: "Недостаточно звёзд",
+        crash: (s) => `Сбила машина на ${s}-й полосе!`, cowWin: (w, m) => `Вы забрали ${w} ⭐ (x${m})`,
+        shieldInfo: (s, m) => `Пройдено полос: <b>${s}</b> · Режим: <b>${m}</b>`,
+        walletLabel: "Telegram Кошелёк", walletBal: "Баланс кошелька", wdBoxTitle: "Вывод звёзд ⭐",
+        wdAsk: (pct, amt) => `Вывод ${pct}% (${amt} ⭐). Это необратимое действие.`,
+        wdSent: (amt) => `Заявка на вывод ${amt} ⭐ подана.`, giftSent: (e, n) => `Заявка на вывод ${e} ${n} подана.`,
+        invTitle: "Инвентарь", invEmpty: "У вас пока нет NFT или подарков.", sellBtn: (p) => `Продать ${p}`,
+        adminTitle: "Админ-панель · Пользователи", ban: "Заблокировать", unban: "Разблокировать",
+        settingsTitle: "Настройки", langLbl: "Язык", soundLbl: "Звук кликов и событий",
+        soundOn: "Включён", soundOff: "Выключён", settingsReqs: "Мои заявки на вывод",
+        payTitle: "Пополнение звёздами ⭐", payBtn: "Оплатить Stars", minStar: "Минимум 1 звезда",
+        errApi: "Ошибка", paidOk: (b) => `Зачислено! Баланс: ${b} ⭐`, backendDown: "Бэкенд недоступен (проверь туннель)",
+        betSheetTitle: "Ваш подарок или звёзды", betSheetSub: "Можно поставить NFT из инвентаря или ⭐",
+        betLbl: "Ставка", betPh: "Введите сумму звёзд", betInvLbl: "Ваши NFT / подарки в инвентаре:",
+        noNftInv: "У вас пока нет NFT в инвентаре", confirm: "Подтвердить",
+        targetSheetTitle: "Хочу получить", targetSheetSub: "Цена каждого NFT отличается минимум на 25 ⭐"
+      },
+      uk: {
+        authTitle: "GenUp · Апгрейдер", authSub: "Введіть нікнейм для входу", nickPh: "Ваш нікнейм", authBtn: "Увійти",
+        minNick: "Мінімум 2 символи", banned: "Акаунт заблоковано", wrongPass: "Невірний пароль. Спроби заблоковано.",
+        welcomeTitle: "Вітаємо!", welcomeText: "Так як ви новий користувач, тримайте 15 зірок, можете протестувати нашу апку.", welcomeBtn: "Супер, спробувати!",
+        secretTitle: "Підтвердження", secretPh: "Введіть пароль", secretBtn: "Підтвердити",
+        wdConfirmTitle: "Ви точно хочете вивести?", wdConfirmBase: "Це невідворотна дія.", cancel: "Скасувати", wdBtn: "Вивести",
+        reqSubTitle: "Ваша заявка подана", reqSubDesc: "Очікуйте, найближчим часом ми її обробимо.", done: "Готово", myReqs: "Мої заявки",
+        myReqTitle: "📋 Мої заявки", close: "Закрити", reqAll: "Усі", reqStars: "⭐ Зірки", reqGift: "🎁 Подарунки / NFT", clear: "Очистити",
+        noReqs: "Заявок поки немає.", inProgress: "В обробці", wdStars: "Вивід зірок", wdNft: "Вивід NFT",
+        loseTitle: "На жаль, ви не виграли", loseSub: "Повезе наступного разу",
+        nftWinTitle: "Ви виграли NFT!", nftWinText: (n) => `Ви виграли ${n}. Вітаємо. Він у вас знаходиться в інвентарі.`,
+        nftUpgrade: "⚡ Апгрейднути", nftKeep: "🎒 Залишити в інвентарі", nftSell: (p) => `⭐ Продати за ${p} ⭐`,
+        winTitle: "Вітаю, ви перемогли!", shieldBtn: "🛡️ Щиток", ok: "Ок",
+        topup: "Поповнити", logout: "Вийти", navUp: "Апгрейд", navCow: "Корівка", navProfile: "Профіль",
+        spin: (n) => `Спін: ${n}`, chooseTarget: "Оберіть ціль", chance: "Шанс покращення",
+        yourGift: "Ваш подарунок", choose: "+ Вибрати", giftOrStars: "подарунок або ⭐", wantGet: "Хочу отримати", allNfts: "з усіх NFT",
+        allArrow: "Усі →", multBtn: "✦ Множник ★", reqsShort: "📋 Заявки", upgrade: "Покращити",
+        upSubEmpty: "оберіть ставку меншу за ціну NFT", upSub: (b, n, p) => `${b} ⭐ → ${n} (${p}%)`,
+        fromBal: "З балансу", winMsg: (e, n, p) => `Виграш! ${e} ${n} (${p} ⭐)`, loseMsg: (b) => `Списано ${b} ⭐`,
+        cowHead: "20 рядків · Режим", cowModes: { easy: "Легкий", med: "Середній", hard: "Важкий", hc: "Хардкор" },
+        cowHints: { easy: "x2 кожні 4 стрибки", med: "x2 кожні 2 стрибки", hard: "x2 щострибка", hc: "x2→x4→x8... до x20" },
+        row: "Рядок", mult: "Множник", pot: "Потенціал", cowBet: "Ставка у Корівці", allStars: "Усі зірки",
+        cowStart: "Старт забігу", jump: "➡️ Стрибнути", cashout: "💰 Забрати", noStars: "Недостатньо зірок",
+        crash: (s) => `Збила машина на ${s}-й смузі!`, cowWin: (w, m) => `Ви забрали ${w} ⭐ (x${m})`,
+        shieldInfo: (s, m) => `Пройдено смуг: <b>${s}</b> · Режим: <b>${m}</b>`,
+        walletLabel: "Telegram Гаманець", walletBal: "Баланс гаманця", wdBoxTitle: "Вивід зірок ⭐",
+        wdAsk: (pct, amt) => `Вивід ${pct}% (${amt} ⭐). Це невідворотна дія.`,
+        wdSent: (amt) => `Заявка на вивід ${amt} ⭐ подана.`, giftSent: (e, n) => `Заявка на вивід ${e} ${n} подана.`,
+        invTitle: "Інвентар", invEmpty: "У вас ще немає NFT або подарунків.", sellBtn: (p) => `Продати ${p}`,
+        adminTitle: "Адмін-панель · Користувачі", ban: "Заблокувати", unban: "Розблокувати",
+        settingsTitle: "Налаштування", langLbl: "Мова", soundLbl: "Звук кліків і подій",
+        soundOn: "Увімкнено", soundOff: "Вимкнено", settingsReqs: "Мої заявки на вивід",
+        payTitle: "Поповнення зірками ⭐", payBtn: "Оплатити Stars", minStar: "Мінімум 1 зірка",
+        errApi: "Помилка", paidOk: (b) => `Зараховано! Баланс: ${b} ⭐`, backendDown: "Бекенд недоступний (перевір тунель)",
+        betSheetTitle: "Ваш подарунок або зірки", betSheetSub: "Можна поставити NFT з інвентарю або ⭐",
+        betLbl: "Ставка", betPh: "Введіть суму зірок", betInvLbl: "Ваші NFT / подарки в інвентаре:",
+        noNftInv: "У вас ще немає NFT у інвентарі", confirm: "Підтвердити",
+        targetSheetTitle: "Хочу отримати", targetSheetSub: "Ціна кожного NFT відрізняється мінімум на 25 ⭐"
+      },
+      en: {
+        authTitle: "GenUp · Upgrader", authSub: "Enter your nickname to sign in", nickPh: "Your nickname", authBtn: "Sign in",
+        minNick: "At least 2 characters", banned: "Account banned", wrongPass: "Wrong password. Attempts locked.",
+        welcomeTitle: "Welcome!", welcomeText: "As a new user, here are 15 stars to test the app.", welcomeBtn: "Awesome, let's try!",
+        secretTitle: "Confirmation", secretPh: "Enter password", secretBtn: "Confirm",
+        wdConfirmTitle: "Are you sure you want to withdraw?", wdConfirmBase: "This action cannot be undone.", cancel: "Cancel", wdBtn: "Withdraw",
+        reqSubTitle: "Request submitted", reqSubDesc: "Please wait, we will process it shortly.", done: "Done", myReqs: "My requests",
+        myReqTitle: "📋 My requests", close: "Close", reqAll: "All", reqStars: "⭐ Stars", reqGift: "🎁 Gifts / NFT", clear: "Clear",
+        noReqs: "No requests yet.", inProgress: "Pending", wdStars: "Stars withdrawal", wdNft: "NFT withdrawal",
+        loseTitle: "Sorry, you didn't win", loseSub: "Better luck next time",
+        nftWinTitle: "You won an NFT!", nftWinText: (n) => `You won ${n}. Congrats, it's in your inventory.`,
+        nftUpgrade: "⚡ Upgrade", nftKeep: "🎒 Keep in inventory", nftSell: (p) => `⭐ Sell for ${p} ⭐`,
+        winTitle: "Congrats, you won!", shieldBtn: "🛡️ Shield", ok: "OK",
+        topup: "Top up", logout: "Log out", navUp: "Upgrade", navCow: "Cow", navProfile: "Profile",
+        spin: (n) => `Spin: ${n}`, chooseTarget: "Choose target", chance: "Upgrade chance",
+        yourGift: "Your gift", choose: "+ Select", giftOrStars: "gift or ⭐", wantGet: "Want to get", allNfts: "from all NFTs",
+        allArrow: "All →", multBtn: "✦ Multiplier ★", reqsShort: "📋 Requests", upgrade: "Upgrade",
+        upSubEmpty: "choose a bet smaller than NFT price", upSub: (b, n, p) => `${b} ⭐ → ${n} (${p}%)`,
+        fromBal: "From balance", winMsg: (e, n, p) => `Won! ${e} ${n} (${p} ⭐)`, loseMsg: (b) => `Spent ${b} ⭐`,
+        cowHead: "20 lanes · Mode", cowModes: { easy: "Easy", med: "Medium", hard: "Hard", hc: "Hardcore" },
+        cowHints: { easy: "x2 every 4 jumps", med: "x2 every 2 jumps", hard: "x2 every jump", hc: "x2→x4→x8... up to x20" },
+        row: "Lane", mult: "Multiplier", pot: "Payout", cowBet: "Cow bet", allStars: "All stars",
+        cowStart: "Start run", jump: "➡️ Jump", cashout: "💰 Cash out", noStars: "Not enough stars",
+        crash: (s) => `Hit by a car on lane ${s}!`, cowWin: (w, m) => `Cashed out ${w} ⭐ (x${m})`,
+        shieldInfo: (s, m) => `Lanes passed: <b>${s}</b> · Mode: <b>${m}</b>`,
+        walletLabel: "Telegram Wallet", walletBal: "Wallet balance", wdBoxTitle: "Withdraw stars ⭐",
+        wdAsk: (pct, amt) => `Withdraw ${pct}% (${amt} ⭐). This action cannot be undone.`,
+        wdSent: (amt) => `Withdrawal request for ${amt} ⭐ submitted.`, giftSent: (e, n) => `Withdrawal request for ${e} ${n} submitted.`,
+        invTitle: "Inventory", invEmpty: "You don't have any NFTs or gifts yet.", sellBtn: (p) => `Sell ${p}`,
+        adminTitle: "Admin panel · Users", ban: "Ban", unban: "Unban",
+        settingsTitle: "Settings", langLbl: "Language", soundLbl: "Click & event sounds",
+        soundOn: "On", soundOff: "Off", settingsReqs: "My withdrawal requests",
+        payTitle: "Top up with Stars ⭐", payBtn: "Pay Stars", minStar: "Minimum 1 star",
+        errApi: "Error", paidOk: (b) => `Credited! Balance: ${b} ⭐`, backendDown: "Backend unavailable (check tunnel)",
+        betSheetTitle: "Your gift or stars", betSheetSub: "Bet an NFT from inventory or ⭐",
+        betLbl: "Bet", betPh: "Enter stars amount", betInvLbl: "Your NFTs / gifts in inventory:",
+        noNftInv: "No NFTs in inventory yet", confirm: "Confirm",
+        targetSheetTitle: "Want to get", targetSheetSub: "Each NFT price differs by at least 25 ⭐"
+      }
     };
 
     const tgUser = tg?.initDataUnsafe?.user;
@@ -681,7 +773,7 @@
     let isAdmin = false;
     let kkLocked = localStorage.getItem("su_kk_locked") === "1";
     let soundOn = localStorage.getItem("su_sound") !== "0";
-    let lang = localStorage.getItem("su_lang") || "uk";
+    let lang = localStorage.getItem("su_lang") || "ru";
     let balance = 0;
     let inventory = [];
     let withdrawRequests = [];
@@ -697,6 +789,109 @@
     let betAmount = 0, lastBetAmount = 0, selectedGiftIdx = -1, selectedTargetId = "nft_magic_book", fastMode = true, spinning = false, pointerAngle = 0;
     let cowMode = "easy", cowActive = false, cowBet = 0, cowStep = 0, unlockedLanes = 6, cowCars = [], cowLoopId = null, audioCtx = null;
     let cowTargetLane = 1, cowGuaranteedSafe = 0, cowBigBetLossActive = false;
+
+    function t(key) {
+      return (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : I18N.ru[key];
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = lang;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("auth-title", t("authTitle"));
+      setTxt("auth-sub", t("authSub"));
+      document.getElementById("nick-input").placeholder = t("nickPh");
+      setTxt("auth-btn", t("authBtn"));
+      setTxt("welcome-title", t("welcomeTitle"));
+      setTxt("welcome-text", t("welcomeText"));
+      setTxt("welcome-btn", t("welcomeBtn"));
+      setTxt("secret-title", t("secretTitle"));
+      document.getElementById("secret-input").placeholder = t("secretPh");
+      setTxt("secret-btn", t("secretBtn"));
+      setTxt("wd-confirm-title", t("wdConfirmTitle"));
+      setTxt("withdraw-confirm-text", t("wdConfirmBase"));
+      setTxt("wd-cancel-btn", t("cancel"));
+      setTxt("wd-ok-btn", t("wdBtn"));
+      setTxt("req-sub-title", t("reqSubTitle"));
+      setTxt("request-submitted-desc", t("reqSubDesc"));
+      setTxt("req-done-btn", t("done"));
+      setTxt("req-my-btn", t("myReqs"));
+      setTxt("my-req-title", t("myReqTitle"));
+      setTxt("my-req-close", t("close"));
+      setTxt("req-filter-all", t("reqAll"));
+      setTxt("req-filter-stars", t("reqStars"));
+      setTxt("req-filter-gift", t("reqGift"));
+      setTxt("req-clear-btn", t("clear"));
+      setTxt("lose-title", t("loseTitle"));
+      setTxt("lose-sub", t("loseSub"));
+      setTxt("lose-close", t("close"));
+      setTxt("nft-win-title", t("nftWinTitle"));
+      setTxt("nft-win-up-btn", t("nftUpgrade"));
+      setTxt("nft-win-keep-btn", t("nftKeep"));
+      setTxt("win-title", t("winTitle"));
+      setTxt("win-shield-btn", t("shieldBtn"));
+      setTxt("win-ok-btn", t("ok"));
+      setTxt("top-topup-btn", t("topup"));
+      setTxt("top-logout-btn", t("logout"));
+      setTxt("nav-up", t("navUp"));
+      setTxt("nav-cow", t("navCow"));
+      setTxt("nav-profile", t("navProfile"));
+      setTxt("nav-pay", t("topup"));
+      setTxt("up-head-title", t("navUp"));
+      setTxt("ring-target-label", t("chooseTarget"));
+      setTxt("chance-label", t("chance"));
+      setTxt("card-bet-label", t("yourGift"));
+      setTxt("card-target-label", t("wantGet"));
+      setTxt("mult-all-btn", t("allArrow"));
+      setTxt("gold-mode-btn", t("multBtn"));
+      setTxt("up-reqs-btn", t("reqsShort"));
+      setTxt("upgrade-btn-text", t("upgrade"));
+      setTxt("cow-head-title", t("cowHead"));
+      setTxt("mode-easy", t("cowModes").easy);
+      setTxt("mode-med", t("cowModes").med);
+      setTxt("mode-hard", t("cowModes").hard);
+      setTxt("mode-hc", t("cowModes").hc);
+      setTxt("cow-mode-hint", t("cowHints")[cowMode]);
+      setTxt("cow-step-lbl", t("row"));
+      setTxt("cow-mult-lbl", t("mult"));
+      setTxt("cow-pay-lbl", t("pot"));
+      setTxt("cow-bet-lbl", t("cowBet"));
+      setTxt("cow-max-btn", t("allStars"));
+      setTxt("cow-start-btn", t("cowStart"));
+      setTxt("cow-jump-btn", t("jump"));
+      setTxt("cow-cash-btn", t("cashout"));
+      setTxt("wallet-label", t("walletLabel"));
+      setTxt("wallet-bal-lbl", t("walletBal"));
+      setTxt("wallet-topup-btn", t("topup"));
+      setTxt("wallet-wd-btn", t("wdBtn"));
+      setTxt("prof-reqs-txt", t("myReqs"));
+      setTxt("wd-box-title", t("wdBoxTitle"));
+      setTxt("inv-title", t("invTitle"));
+      setTxt("inv-empty", t("invEmpty"));
+      setTxt("admin-title", t("adminTitle"));
+      setTxt("settings-title", t("settingsTitle"));
+      setTxt("lang-lbl", t("langLbl"));
+      setTxt("sound-lbl", t("soundLbl"));
+      setTxt("settings-reqs-btn", t("settingsReqs"));
+      setTxt("pay-title", t("payTitle"));
+      setTxt("pay-btn", t("payBtn"));
+      setTxt("bet-sheet-title", t("betSheetTitle"));
+      setTxt("bet-sheet-sub", t("betSheetSub"));
+      setTxt("bet-sheet-lbl", t("betLbl"));
+      document.getElementById("sheet-bet-input").placeholder = t("betPh");
+      setTxt("bet-all-btn", t("allStars"));
+      setTxt("bet-inv-lbl", t("betInvLbl"));
+      setTxt("bet-confirm-btn", t("confirm"));
+      setTxt("target-sheet-title", t("targetSheetTitle"));
+      setTxt("target-sheet-sub", t("targetSheetSub"));
+      setTxt("target-close-btn", t("close"));
+      document.getElementById("lang-select").value = lang;
+
+      renderTopbar();
+      renderUpgrade();
+      renderInv();
+      renderAdminUsers();
+      if (!document.getElementById("my-requests-modal").classList.contains("hidden")) renderRequestsList();
+    }
 
     function initBackgroundFloaters() {
       const wrap = document.getElementById("bg-floaters");
@@ -770,7 +965,7 @@
     }, { passive: true });
 
     function toggleSound() { soundOn = !soundOn; saveLocal(); renderTopbar(); if (soundOn) beep(780, 0.06); }
-    function changeLang(v) { lang = v; saveLocal(); }
+    function changeLang(v) { lang = v; saveLocal(); applyLanguage(); }
     function toggleFastMode() { fastMode = !fastMode; document.getElementById("bolt-btn").classList.toggle("active", fastMode); }
     function toggleGoldMode() { goldMode = !goldMode; document.getElementById("gold-mode-btn").classList.toggle("active", goldMode); renderUpgrade(); }
 
@@ -812,7 +1007,7 @@
         document.getElementById("mult-btn-" + m).classList.toggle("active", activeMult === m);
       });
 
-      document.getElementById("up-spin-counter").textContent = `Спін: ${upSpinCount}`;
+      document.getElementById("up-spin-counter").textContent = t("spin")(upSpinCount);
       document.getElementById("wheel-pct").textContent = pct + "%";
 
       const plusBtn = document.getElementById("ring-plus-btn");
@@ -833,10 +1028,10 @@
         document.getElementById("card-bet-sub").textContent = `NFT · ${g.price} ⭐`;
       } else if (baseBet > 0) {
         document.getElementById("card-bet").textContent = `${baseBet} ⭐`;
-        document.getElementById("card-bet-sub").textContent = "З балансу";
+        document.getElementById("card-bet-sub").textContent = t("fromBal");
       } else {
-        document.getElementById("card-bet").textContent = "+ Вибрати";
-        document.getElementById("card-bet-sub").textContent = "подарунок або ⭐";
+        document.getElementById("card-bet").textContent = t("choose");
+        document.getElementById("card-bet-sub").textContent = t("giftOrStars");
       }
 
       const deg = Math.round((pct / 100) * 360);
@@ -848,7 +1043,7 @@
       const canUpgrade = !spinning && baseBet > 0 && target && target.price > baseBet && (pct >= 1 || guaranteedFirstUpgrade);
       btn.disabled = !canUpgrade;
       document.getElementById("upgrade-cta-sub").textContent =
-        canUpgrade ? `${baseBet} ⭐ → ${target.name} (${pct}%)` : "оберіть ставку меншу за ціну NFT";
+        canUpgrade ? t("upSub")(baseBet, target.name, pct) : t("upSubEmpty");
     }
 
     function openBetSheet() {
@@ -857,7 +1052,7 @@
       document.getElementById("sheet-bet-input").value = selectedGiftIdx >= 0 ? "" : (betAmount || lastBetAmount || "");
       const area = document.getElementById("sheet-gifts-area");
       if (!inventory.length) {
-        area.innerHTML = `<div class="sheet-center-empty">У вас ще немає NFT у інвентарі</div>`;
+        area.innerHTML = `<div class="sheet-center-empty">${t("noNftInv")}</div>`;
       } else {
         area.innerHTML = `<div class="target-grid">${inventory.map((it, idx) =>
           `<div class="target-tile ${idx === selectedGiftIdx ? 'active' : ''}" onclick="selectGiftBet(${idx})">
@@ -943,13 +1138,13 @@
           inventory.unshift(wonObj);
           beep(660, 0.12); setTimeout(() => beep(880, 0.16), 100);
           st.style.color = "var(--win)";
-          st.textContent = `Виграш! ${target.emoji} ${target.name} (${target.price} ⭐)`;
+          st.textContent = t("winMsg")(target.emoji, target.name, target.price);
           openNftWinModal(target);
         } else {
           lastWonItem = null;
           playCrashSound();
           st.style.color = "var(--lose)";
-          st.textContent = `Списано ${baseBet} ⭐`;
+          st.textContent = t("loseMsg")(baseBet);
           document.getElementById("lose-modal").classList.remove("hidden");
         }
         saveLocal(); renderTopbar(); renderInv(); spinning = false; renderUpgrade();
@@ -958,9 +1153,8 @@
 
     function openNftWinModal(item) {
       document.getElementById("nft-win-emoji").textContent = item.emoji;
-      document.getElementById("nft-win-text").textContent =
-        `Ви виграли ${item.name}. Вітаємо. Він у вас знаходиться в інвентарі.`;
-      document.getElementById("nft-win-sell-btn").textContent = `⭐ Продати за ${item.price} ⭐`;
+      document.getElementById("nft-win-text").textContent = t("nftWinText")(item.name);
+      document.getElementById("nft-win-sell-btn").textContent = t("nftSell")(item.price);
       document.getElementById("nft-win-modal").classList.remove("hidden");
     }
     function closeNftWinModal() { document.getElementById("nft-win-modal").classList.add("hidden"); }
@@ -996,10 +1190,10 @@
       renderUpgrade();
     }
 
-    /* Requests */
     function addWithdrawRequest(kind, title, amount) {
-      const now = new Date().toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-      withdrawRequests.unshift({ id: "REQ-" + Date.now().toString().slice(-6), kind, title, amount, status: "В обробці", createdAt: now });
+      const locale = lang === "en" ? "en-US" : lang === "uk" ? "uk-UA" : "ru-RU";
+      const now = new Date().toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      withdrawRequests.unshift({ id: "REQ-" + Date.now().toString().slice(-6), kind, title, amount, status: t("inProgress"), createdAt: now });
       saveLocal(); renderWallet();
     }
     function openRequestSubmittedModal(text) {
@@ -1022,9 +1216,9 @@
       list.innerHTML = items.length ? items.map(r => `
         <div class="req-card">
           <div class="req-top"><span>${r.kind === "stars" ? "⭐" : "🎁"} ${r.title}</span><span style="color:var(--gold-bright);">${r.status}</span></div>
-          <div class="req-meta">#${r.id} · ${r.kind === "stars" ? "Вивід зірок" : "Вивід NFT"} · ${r.createdAt}</div>
+          <div class="req-meta">#${r.id} · ${r.kind === "stars" ? t("wdStars") : t("wdNft")} · ${r.createdAt}</div>
         </div>
-      `).join("") : `<div class="sheet-center-empty">Заявок поки немає.</div>`;
+      `).join("") : `<div class="sheet-center-empty">${t("noReqs")}</div>`;
     }
 
     function toggleWithdrawBox() {
@@ -1036,7 +1230,7 @@
       const amt = Math.floor((balance * pct) / 100);
       if (amt <= 0) return;
       pendingWithdrawPct = pct;
-      document.getElementById("withdraw-confirm-text").textContent = `Вивід ${pct}% (${amt.toLocaleString()} ⭐). Це невідворотна дія.`;
+      document.getElementById("withdraw-confirm-text").textContent = t("wdAsk")(pct, amt.toLocaleString());
       document.getElementById("withdraw-confirm-modal").classList.remove("hidden");
     }
     function closeWithdrawConfirm() { pendingWithdrawPct = 0; document.getElementById("withdraw-confirm-modal").classList.add("hidden"); }
@@ -1048,7 +1242,7 @@
       addWithdrawRequest("stars", `${amt.toLocaleString()} ⭐`, amt);
       saveLocal(); renderTopbar(); renderWallet();
       document.getElementById("withdraw-box").classList.add("hidden");
-      openRequestSubmittedModal(`Заявка на вивід ${amt.toLocaleString()} ⭐ подана.`);
+      openRequestSubmittedModal(t("wdSent")(amt.toLocaleString()));
     }
     function withdrawGift(idx) {
       const item = inventory[idx];
@@ -1057,7 +1251,7 @@
       inventory.splice(idx, 1);
       addWithdrawRequest("gift", `${item.emoji} ${item.name}`, item.price);
       saveLocal(); renderTopbar(); renderInv(); renderUpgrade();
-      openRequestSubmittedModal(`Заявка на вивід ${item.emoji} ${item.name} подана.`);
+      openRequestSubmittedModal(t("giftSent")(item.emoji, item.name));
     }
 
     function renderInv() {
@@ -1069,8 +1263,8 @@
           <div style="font-weight:800;font-size:12px;">${it.name}</div>
           <div style="color:var(--muted);font-size:11px;">${it.price.toLocaleString()} ⭐</div>
           <div class="grid-2" style="margin-top:8px;gap:5px;">
-            <button class="btn-gold" style="padding:7px;font-size:11px;" onclick="withdrawGift(${idx})">Вивести</button>
-            <button class="btn-cyan" style="padding:7px;font-size:11px;" onclick="sellInv(${idx},${it.price})">Продати ${it.price}</button>
+            <button class="btn-gold" style="padding:7px;font-size:11px;" onclick="withdrawGift(${idx})">${t("wdBtn")}</button>
+            <button class="btn-cyan" style="padding:7px;font-size:11px;" onclick="sellInv(${idx},${it.price})">${t("sellBtn")(it.price)}</button>
           </div>
         </div>
       `).join("");
@@ -1082,11 +1276,10 @@
       saveLocal(); renderTopbar(); renderInv(); renderUpgrade();
     }
 
-    /* Cow */
     function setCowMode(m) {
       if (cowActive) return; cowMode = m;
       ["easy", "med", "hard", "hc"].forEach(k => document.getElementById("mode-" + k).classList.toggle("active", k === m));
-      document.getElementById("cow-mode-hint").textContent = COW_MODES[m].label;
+      document.getElementById("cow-mode-hint").textContent = t("cowHints")[m];
     }
     function setCowMaxBet() { document.getElementById("cow-bet").value = String(Math.max(1, balance)); }
     function buildCowLanes() {
@@ -1132,7 +1325,7 @@
       if (cowActive) return;
       const bet = Number(document.getElementById("cow-bet").value);
       const st = document.getElementById("cow-status");
-      if (!bet || bet <= 0 || bet > balance) { st.style.color = "var(--lose)"; st.textContent = "Недостатньо зірок"; return; }
+      if (!bet || bet <= 0 || bet > balance) { st.style.color = "var(--lose)"; st.textContent = t("noStars"); return; }
       balance -= bet; saveLocal(); renderTopbar();
       cowActive = true; cowBet = bet; cowStep = 0; unlockedLanes = 6; cowCars = [];
       cowBigBetLossActive = !isAdmin && bet >= BIG_BET_THRESHOLD;
@@ -1160,7 +1353,7 @@
           if (cowMode === "hc") hcLossStreak += 1;
           cowActive = false; cancelAnimationFrame(cowLoopId); saveLocal();
           document.getElementById("cow-controls").classList.add("hidden"); document.getElementById("cow-setup").classList.remove("hidden");
-          document.getElementById("cow-status").style.color = "var(--lose)"; document.getElementById("cow-status").textContent = `Збила машина на ${cowStep}-й смузі!`;
+          document.getElementById("cow-status").style.color = "var(--lose)"; document.getElementById("cow-status").textContent = t("crash")(cowStep);
           setTimeout(() => document.getElementById("lose-modal").classList.remove("hidden"), 400);
         }, 140);
         return;
@@ -1177,9 +1370,9 @@
       balance += win; saveLocal(); renderTopbar();
       document.getElementById("cow-controls").classList.add("hidden"); document.getElementById("cow-setup").classList.remove("hidden");
       beep(780, 0.12);
-      document.getElementById("win-summary").textContent = `Ви забрали ${win.toLocaleString()} ⭐ (x${mult})`;
+      document.getElementById("win-summary").textContent = t("cowWin")(win.toLocaleString(), mult);
       document.getElementById("shield-box").classList.add("hidden");
-      document.getElementById("shield-box").innerHTML = `Пройдено смуг: <b>${cowStep}</b> · Режим: <b>${cowMode}</b>`;
+      document.getElementById("shield-box").innerHTML = t("shieldInfo")(cowStep, cowMode);
       document.getElementById("win-modal").classList.remove("hidden");
     }
 
@@ -1192,7 +1385,7 @@
         <div class="admin-user-row">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div><strong>${u.nick}</strong> <div style="font-size:12px;color:var(--muted);">⭐ ${Number(u.balance || 0).toLocaleString()} · NFT: ${(u.inventory || []).length}</div></div>
-            <button class="${u.banned ? 'btn-ghost' : 'btn-danger'}" onclick="toggleBanUser('${u.nick.replace(/'/g, "\\'")}')">${u.banned ? 'Розблокувати' : 'Заблокувати'}</button>
+            <button class="${u.banned ? 'btn-ghost' : 'btn-danger'}" onclick="toggleBanUser('${u.nick.replace(/'/g, "\\'")}')">${u.banned ? t("unban") : t("ban")}</button>
           </div>
         </div>
       `).join("");
@@ -1208,7 +1401,7 @@
       document.getElementById("ui-nick").textContent = "👤 " + nick;
       document.getElementById("ui-admin").classList.toggle("hidden", !isAdmin);
       document.getElementById("ui-bal").textContent = balance.toLocaleString();
-      document.getElementById("sound-toggle-btn").textContent = soundOn ? "Увімкнено" : "Вимкнено";
+      document.getElementById("sound-toggle-btn").textContent = soundOn ? t("soundOn") : t("soundOff");
       document.getElementById("lang-select").value = lang;
       renderWallet();
     }
@@ -1243,8 +1436,8 @@
     function handleAuth() {
       const v = document.getElementById("nick-input").value.trim();
       const err = document.getElementById("auth-err"); err.textContent = "";
-      if (v.length < 2) return (err.textContent = "Мінімум 2 символи");
-      if (profiles[v]?.banned) return (err.textContent = "Акаунт заблоковано");
+      if (v.length < 2) return (err.textContent = t("minNick"));
+      if (profiles[v]?.banned) return (err.textContent = t("banned"));
       if (v === SECRET_NICK) {
         const m = document.getElementById("secret-modal"), inp = document.getElementById("secret-input");
         m.classList.remove("hidden"); inp.value = ""; inp.disabled = kkLocked;
@@ -1274,7 +1467,7 @@
         return;
       }
       kkLocked = true; saveLocal();
-      document.getElementById("secret-err").textContent = "Невірний пароль. Спроби заблоковано.";
+      document.getElementById("secret-err").textContent = t("wrongPass");
     }
     function logoutAccount() {
       saveLocal();
@@ -1286,29 +1479,32 @@
     function enterMain() {
       document.getElementById("auth-screen").classList.add("hidden");
       document.getElementById("main-screen").classList.remove("hidden");
-      renderTopbar(); renderUpgrade(); renderInv(); buildCowLanes(); renderAdminUsers(); initWalletTilt();
+      applyLanguage();
+      buildCowLanes();
+      initWalletTilt();
     }
 
     async function payStars() {
       const amount = Number(document.getElementById("pay-amt").value);
       const st = document.getElementById("pay-status");
-      if (!amount || amount < 1) return (st.style.color = "var(--lose)", st.textContent = "Мінімум 1 зірка");
+      if (!amount || amount < 1) return (st.style.color = "var(--lose)", st.textContent = t("minStar"));
       try {
         const r = await fetch(`${BACKEND_URL}/create-invoice`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ amount, user_id: uid, nickname: nick })
         });
         const d = await r.json();
-        if (!d.ok || !d.invoice_link) return (st.style.color = "var(--lose)", st.textContent = d.error || "Помилка");
+        if (!d.ok || !d.invoice_link) return (st.style.color = "var(--lose)", st.textContent = d.error || t("errApi"));
         tg?.openInvoice?.(d.invoice_link, async (status) => {
-          if (status === "paid") { balance += amount; saveLocal(); renderTopbar(); st.style.color = "var(--win)"; st.textContent = `Зараховано! Баланс: ${balance.toLocaleString()} ⭐`; }
+          if (status === "paid") { balance += amount; saveLocal(); renderTopbar(); st.style.color = "var(--win)"; st.textContent = t("paidOk")(balance.toLocaleString()); }
         });
       } catch (_) {
-        st.style.color = "var(--lose)"; st.textContent = "Бекенд недоступний (перевір тунель)";
+        st.style.color = "var(--lose)"; st.textContent = t("backendDown");
       }
     }
 
     initBackgroundFloaters();
+    applyLanguage();
     if (nick && profiles[nick]) {
       loadProfile(nick);
       enterMain();
