@@ -90,7 +90,7 @@
     .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
     .panel-head strong { color: var(--text); }
 
-    /* Нове кільце апгрейду */
+    /* Кільце апгрейду */
     .ring-stage {
       position: relative; width: 256px; height: 256px; margin: 6px auto 10px;
       display: flex; align-items: center; justify-content: center;
@@ -144,7 +144,6 @@
     .chance-line { text-align: center; font-size: 16px; font-weight: 800; color: #e2e8f0; margin-bottom: 12px; }
     .chance-line span { color: var(--gold-bright); font-size: 20px; font-weight: 900; }
 
-    /* Дві картки «Ваш подарунок» ↔ «Хочу отримати» */
     .pair-row { display: grid; grid-template-columns: 1fr 28px 1fr; align-items: center; gap: 6px; margin-bottom: 10px; }
     .slot-card {
       padding: 12px 10px; border-radius: 16px; background: #0a1020;
@@ -156,7 +155,6 @@
     .slot-card span { font-size: 11px; color: var(--gold-bright); font-weight: 700; }
     .arrow-mid { text-align: center; color: var(--muted); font-size: 16px; font-weight: 800; }
 
-    /* Множники */
     .mult-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .mult-pill {
       padding: 9px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
@@ -678,22 +676,21 @@
       (localStorage.setItem("fallback_uid", String(Date.now())), localStorage.getItem("fallback_uid"))
     );
 
-    let nick = localStorage.getItem("su_nick") || "";
-    let isAdmin = localStorage.getItem("su_admin") === "1";
+    let profiles = JSON.parse(localStorage.getItem("su_profiles") || "{}");
+    let nick = localStorage.getItem("su_active_nick") || "";
+    let isAdmin = false;
     let kkLocked = localStorage.getItem("su_kk_locked") === "1";
     let soundOn = localStorage.getItem("su_sound") !== "0";
     let lang = localStorage.getItem("su_lang") || "uk";
-    let balance = Number(localStorage.getItem("su_bal") || 0);
-    let inventory = JSON.parse(localStorage.getItem("su_inv") || "[]");
-    let withdrawRequests = JSON.parse(localStorage.getItem("su_withdraw_requests") || "[]");
+    let balance = 0;
+    let inventory = [];
+    let withdrawRequests = [];
     let reqFilter = "all";
-    let hcLossStreak = Number(localStorage.getItem("su_hc_losses") || 0);
-    let upSpinCount = Number(localStorage.getItem("su_up_spins") || 0);
-    let upAttemptCount = Number(localStorage.getItem("su_up_attempts") || 0);
-    let guaranteedFirstUpgrade = localStorage.getItem("su_first_upgrade_win") === "1";
-    let usersRegistry = JSON.parse(localStorage.getItem("su_users_registry") || "[]");
+    let hcLossStreak = 0;
+    let upSpinCount = 0;
+    let guaranteedFirstUpgrade = false;
     let pendingWithdrawPct = 0;
-    let lastWonInvIdx = -1;
+    let lastWonItem = null;
     let activeMult = 1;
     let goldMode = true;
 
@@ -715,33 +712,43 @@
       }).join("");
     }
 
-    function syncRegistry() {
-      if (!nick) return;
-      const existing = usersRegistry.find(u => u.nick === nick);
-      if (existing) {
-        existing.balance = balance;
-        existing.giftsCount = inventory.length;
-        existing.giftsSummary = inventory.slice(0, 4).map(i => i.emoji).join(" ");
-      } else {
-        usersRegistry.unshift({ id: uid, nick, balance, giftsCount: inventory.length, giftsSummary: "", banned: false });
-      }
-      localStorage.setItem("su_users_registry", JSON.stringify(usersRegistry));
+    function loadProfile(name) {
+      const p = profiles[name] || {
+        balance: 0, inventory: [], withdrawRequests: [],
+        spins: 0, hcLossStreak: 0, firstWin: false, isAdmin: name === SECRET_NICK, banned: false
+      };
+      nick = name;
+      isAdmin = Boolean(p.isAdmin || name === SECRET_NICK);
+      balance = Number(p.balance || 0);
+      inventory = Array.isArray(p.inventory) ? p.inventory.slice() : [];
+      withdrawRequests = Array.isArray(p.withdrawRequests) ? p.withdrawRequests.slice() : [];
+      upSpinCount = Number(p.spins || 0);
+      hcLossStreak = Number(p.hcLossStreak || 0);
+      guaranteedFirstUpgrade = Boolean(p.firstWin);
+      localStorage.setItem("su_active_nick", nick);
+      saveLocal();
     }
 
     function saveLocal() {
-      localStorage.setItem("su_nick", nick);
-      localStorage.setItem("su_admin", isAdmin ? "1" : "0");
       localStorage.setItem("su_kk_locked", kkLocked ? "1" : "0");
       localStorage.setItem("su_sound", soundOn ? "1" : "0");
       localStorage.setItem("su_lang", lang);
-      localStorage.setItem("su_bal", String(balance));
-      localStorage.setItem("su_inv", JSON.stringify(inventory));
-      localStorage.setItem("su_withdraw_requests", JSON.stringify(withdrawRequests));
-      localStorage.setItem("su_hc_losses", String(hcLossStreak));
-      localStorage.setItem("su_up_spins", String(upSpinCount));
-      localStorage.setItem("su_up_attempts", String(upAttemptCount));
-      localStorage.setItem("su_first_upgrade_win", guaranteedFirstUpgrade ? "1" : "0");
-      syncRegistry();
+      if (!nick) return;
+      const prev = profiles[nick] || {};
+      profiles[nick] = {
+        ...prev,
+        id: uid,
+        nick,
+        isAdmin,
+        balance,
+        inventory: inventory.slice(),
+        withdrawRequests: withdrawRequests.slice(),
+        spins: upSpinCount,
+        hcLossStreak,
+        firstWin: guaranteedFirstUpgrade,
+        banned: Boolean(prev.banned)
+      };
+      localStorage.setItem("su_profiles", JSON.stringify(profiles));
     }
 
     function beep(freq, dur = 0.045, type = "triangle", vol = 0.045) {
@@ -823,7 +830,7 @@
       if (selectedGiftIdx >= 0 && inventory[selectedGiftIdx]) {
         const g = inventory[selectedGiftIdx];
         document.getElementById("card-bet").textContent = `${g.emoji} ${g.name}`;
-        document.getElementById("card-bet-sub").textContent = `Ціна: ${g.price} ⭐`;
+        document.getElementById("card-bet-sub").textContent = `NFT · ${g.price} ⭐`;
       } else if (baseBet > 0) {
         document.getElementById("card-bet").textContent = `${baseBet} ⭐`;
         document.getElementById("card-bet-sub").textContent = "З балансу";
@@ -911,7 +918,6 @@
       betAmount = 0;
       activeMult = 1;
       upSpinCount += 1;
-      upAttemptCount += 1;
       saveLocal(); renderTopbar(); renderUpgrade();
 
       const won = forcedWin ? true : (Math.random() * 100) < pct;
@@ -932,13 +938,15 @@
         pointerAngle = targetAngle;
         const st = document.getElementById("up-status");
         if (won) {
-          inventory.unshift({ ...target });
-          lastWonInvIdx = 0;
+          const wonObj = { ...target, uid: Date.now() + Math.random() };
+          lastWonItem = wonObj;
+          inventory.unshift(wonObj);
           beep(660, 0.12); setTimeout(() => beep(880, 0.16), 100);
           st.style.color = "var(--win)";
           st.textContent = `Виграш! ${target.emoji} ${target.name} (${target.price} ⭐)`;
           openNftWinModal(target);
         } else {
+          lastWonItem = null;
           playCrashSound();
           st.style.color = "var(--lose)";
           st.textContent = `Списано ${baseBet} ⭐`;
@@ -956,26 +964,33 @@
       document.getElementById("nft-win-modal").classList.remove("hidden");
     }
     function closeNftWinModal() { document.getElementById("nft-win-modal").classList.add("hidden"); }
-    function winModalKeep() { closeNftWinModal(); switchTab("profile"); }
+    function winModalKeep() { lastWonItem = null; saveLocal(); closeNftWinModal(); switchTab("profile"); }
     function winModalSell() {
-      const idx = lastWonInvIdx >= 0 && inventory[lastWonInvIdx] ? lastWonInvIdx : 0;
-      const item = inventory[idx];
-      if (!item) return closeNftWinModal();
-      inventory.splice(idx, 1);
+      if (!lastWonItem) return closeNftWinModal();
+      const idx = inventory.findIndex(x => x.uid === lastWonItem.uid || (x.id === lastWonItem.id && x.price === lastWonItem.price));
+      const item = idx >= 0 ? inventory.splice(idx, 1)[0] : lastWonItem;
       balance += item.price;
-      lastWonInvIdx = -1;
+      lastWonItem = null;
       saveLocal(); renderTopbar(); renderInv(); renderUpgrade();
       closeNftWinModal();
     }
     function winModalUpgrade() {
-      const idx = lastWonInvIdx >= 0 && inventory[lastWonInvIdx] ? lastWonInvIdx : 0;
-      if (inventory[idx]) {
+      if (!lastWonItem) return closeNftWinModal();
+      const idx = inventory.findIndex(x => x.uid === lastWonItem.uid || (x.id === lastWonItem.id && x.price === lastWonItem.price));
+      if (idx >= 0) {
         selectedGiftIdx = idx;
         betAmount = inventory[idx].price;
+        lastBetAmount = betAmount;
         const higher = ITEMS.find(it => it.price > inventory[idx].price);
         if (higher) selectedTargetId = higher.id;
+      } else {
+        betAmount = lastWonItem.price;
+        lastBetAmount = betAmount;
+        const higher = ITEMS.find(it => it.price > lastWonItem.price);
+        if (higher) selectedTargetId = higher.id;
       }
-      lastWonInvIdx = -1;
+      lastWonItem = null;
+      saveLocal();
       closeNftWinModal();
       switchTab("up");
       renderUpgrade();
@@ -1038,9 +1053,10 @@
     function withdrawGift(idx) {
       const item = inventory[idx];
       if (!item) return;
+      if (selectedGiftIdx === idx) selectedGiftIdx = -1;
       inventory.splice(idx, 1);
       addWithdrawRequest("gift", `${item.emoji} ${item.name}`, item.price);
-      saveLocal(); renderTopbar(); renderInv();
+      saveLocal(); renderTopbar(); renderInv(); renderUpgrade();
       openRequestSubmittedModal(`Заявка на вивід ${item.emoji} ${item.name} подана.`);
     }
 
@@ -1059,7 +1075,12 @@
         </div>
       `).join("");
     }
-    function sellInv(idx, val) { inventory.splice(idx, 1); balance += val; saveLocal(); renderTopbar(); renderInv(); renderUpgrade(); }
+    function sellInv(idx, val) {
+      if (selectedGiftIdx === idx) selectedGiftIdx = -1;
+      inventory.splice(idx, 1);
+      balance += val;
+      saveLocal(); renderTopbar(); renderInv(); renderUpgrade();
+    }
 
     /* Cow */
     function setCowMode(m) {
@@ -1166,19 +1187,20 @@
       const panel = document.getElementById("admin-panel");
       panel.classList.toggle("hidden", !isAdmin);
       if (!isAdmin) return;
-      document.getElementById("admin-users-list").innerHTML = usersRegistry.map((u, idx) => `
+      const list = Object.values(profiles);
+      document.getElementById("admin-users-list").innerHTML = list.map((u) => `
         <div class="admin-user-row">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <div><strong>${u.nick}</strong> <div style="font-size:12px;color:var(--muted);">⭐ ${Number(u.balance || 0).toLocaleString()} · NFT: ${u.giftsCount || 0}</div></div>
-            <button class="${u.banned ? 'btn-ghost' : 'btn-danger'}" onclick="toggleBanUser(${idx})">${u.banned ? 'Розблокувати' : 'Заблокувати'}</button>
+            <div><strong>${u.nick}</strong> <div style="font-size:12px;color:var(--muted);">⭐ ${Number(u.balance || 0).toLocaleString()} · NFT: ${(u.inventory || []).length}</div></div>
+            <button class="${u.banned ? 'btn-ghost' : 'btn-danger'}" onclick="toggleBanUser('${u.nick.replace(/'/g, "\\'")}')">${u.banned ? 'Розблокувати' : 'Заблокувати'}</button>
           </div>
         </div>
       `).join("");
     }
-    function toggleBanUser(idx) {
-      if (!isAdmin || !usersRegistry[idx] || usersRegistry[idx].nick === SECRET_NICK) return;
-      usersRegistry[idx].banned = !usersRegistry[idx].banned;
-      localStorage.setItem("su_users_registry", JSON.stringify(usersRegistry));
+    function toggleBanUser(targetNick) {
+      if (!isAdmin || !profiles[targetNick] || targetNick === SECRET_NICK) return;
+      profiles[targetNick].banned = !profiles[targetNick].banned;
+      localStorage.setItem("su_profiles", JSON.stringify(profiles));
       renderAdminUsers();
     }
 
@@ -1222,50 +1244,49 @@
       const v = document.getElementById("nick-input").value.trim();
       const err = document.getElementById("auth-err"); err.textContent = "";
       if (v.length < 2) return (err.textContent = "Мінімум 2 символи");
+      if (profiles[v]?.banned) return (err.textContent = "Акаунт заблоковано");
       if (v === SECRET_NICK) {
         const m = document.getElementById("secret-modal"), inp = document.getElementById("secret-input");
         m.classList.remove("hidden"); inp.value = ""; inp.disabled = kkLocked;
         return;
       }
-      const seenUsers = JSON.parse(localStorage.getItem("su_seen_users") || "[]");
-      const isBrandNewUser = !seenUsers.includes(v);
-      if (isBrandNewUser) {
-        seenUsers.push(v);
-        localStorage.setItem("su_seen_users", JSON.stringify(seenUsers));
-      }
-
-      nick = v; isAdmin = false; inventory = []; withdrawRequests = [];
-      upSpinCount = 0; upAttemptCount = 0; betAmount = 0; lastBetAmount = 0; selectedGiftIdx = -1;
+      const isBrandNewUser = !profiles[v];
+      loadProfile(v);
       if (isBrandNewUser) {
         balance = NEW_USER_BONUS_STARS;
         guaranteedFirstUpgrade = true;
-      } else {
-        balance = 0;
-        guaranteedFirstUpgrade = false;
-      }
-      saveLocal();
-      enterMain();
-      if (isBrandNewUser) {
+        saveLocal();
+        enterMain();
         document.getElementById("welcome-modal").classList.remove("hidden");
+      } else {
+        enterMain();
       }
     }
     function submitSecret() {
       if (kkLocked) return;
       if (document.getElementById("secret-input").value === SECRET_CODE) {
-        nick = SECRET_NICK; isAdmin = true; if (balance === 0) balance = ADMIN_START_BALANCE;
-        saveLocal(); document.getElementById("secret-modal").classList.add("hidden"); enterMain(); return;
+        loadProfile(SECRET_NICK);
+        isAdmin = true;
+        if (balance === 0) balance = ADMIN_START_BALANCE;
+        saveLocal();
+        document.getElementById("secret-modal").classList.add("hidden");
+        enterMain();
+        return;
       }
       kkLocked = true; saveLocal();
       document.getElementById("secret-err").textContent = "Невірний пароль. Спроби заблоковано.";
     }
     function logoutAccount() {
+      saveLocal();
       cowActive = false; cancelAnimationFrame(cowLoopId);
-      nick = ""; isAdmin = false; localStorage.setItem("su_nick", ""); localStorage.setItem("su_admin", "0");
-      document.getElementById("main-screen").classList.add("hidden"); document.getElementById("auth-screen").classList.remove("hidden");
+      localStorage.setItem("su_active_nick", "");
+      document.getElementById("main-screen").classList.add("hidden");
+      document.getElementById("auth-screen").classList.remove("hidden");
     }
     function enterMain() {
-      document.getElementById("auth-screen").classList.add("hidden"); document.getElementById("main-screen").classList.remove("hidden");
-      syncRegistry(); renderTopbar(); renderUpgrade(); renderInv(); buildCowLanes(); renderAdminUsers(); initWalletTilt();
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("main-screen").classList.remove("hidden");
+      renderTopbar(); renderUpgrade(); renderInv(); buildCowLanes(); renderAdminUsers(); initWalletTilt();
     }
 
     async function payStars() {
@@ -1288,8 +1309,8 @@
     }
 
     initBackgroundFloaters();
-    if (nick) {
-      if (nick === SECRET_NICK && isAdmin && balance === 0) { balance = ADMIN_START_BALANCE; saveLocal(); }
+    if (nick && profiles[nick]) {
+      loadProfile(nick);
       enterMain();
     }
   </script>
